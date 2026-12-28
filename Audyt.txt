@@ -1,0 +1,57 @@
+AVT5229 PRO RC8   •   Zakres audytu i interpretacja danych
+
+Katalog obejmuje 74 profile, w tym 5 prostowników EZ. Razem jest 108 rekordów
+dla poszczególnych sekcji. Liczba profili nie jest liczbą unikatowych typów
+handlowych. Sekcje niektórych lamp kombinowanych mają osobne nazwy.
+Pozycje AZ1 i AZ11 pominięto. RC8 porządkuje istniejące profile.
+
+Sprawdzenie
+Skrypt audit.py porównuje rekordy AVR i CYD, sprawdza punkty odniesienia
+względem wpisanych granic i tworzy wspólne tabele progów. Numer ID w pliku
+Audyt_RC8.csv liczymy od 2 (pierwsze dwa wpisy AVR są serwisowe). Kody w tests/wynik.txt to argumenty symulatora.
+Skrypt guide.py odtwarza Katalog_RC8.html. Plik działa lokalnie. Otwieranie
+odnośników do kart wymaga internetu. Kolumny z granicami dotyczą konkretnej
+odmiany lub wskazanego odpowiednika. Puste pole oznacza brak wartości.
+Zero w nieaktywnym torze oznacza, że profil go nie wykorzystuje. Uh i Ih
+określają sposób sterowania grzejnikiem. Nie stanowią pełnej specyfikacji.
+
+Źródła i ograniczenia
+Nastawy pomiarowe pochodzą z wcześniejszych wersji. Źródło granic w CSV
+nie poświadcza wszystkich wartości Ia, Ig2 i S w wybranym punkcie. Dotyczy
+to zwłaszcza 19 profili radiowych z przybliżoną polaryzacją. Procent to
+porównanie z odniesieniem w programie. Nie określa pozostałej trwałości.
+Nie wykonano kalibracji ani kwalifikacji na fizycznym egzemplarzu AVT.
+Dla KT77 profil ma G1 −15 V, karta JJ −13,5 V. Dla 6N5S przy Ua 90 V
+profil przewiduje 120 mA przy −20 V, a RadioLibrary 60 mA przy −30 V.
+W obu przypadkach ocena procentowa na CYD jest wyłączona.
+Dla 6SC7 brakuje potwierdzonej Pa. Próg programu nie jest granicą producenta.
+Dla 6N30P sprawdź wersję 6H30Pi-EB, dla 6F6S i 6N7S źródła dotyczą
+odpowiedników RCA. Dla ECC801–803 sprawdź wariant S, dla 6SN7 i 6SL7 GT.
+Dla PCC84 korzystano z danych ECC84 dla elektrod. Przy 6N6P uwzględnij
+limit łączny 8 W. Badana jest jedna sekcja na raz. W ECC832 kolejność
+różnych triod należy porównać z dokumentacją posiadanego egzemplarza.
+Nie stosuj aliasu jako gwarancji zgodności wyprowadzeń lub parametrów.
+
+Progi w trybie lamp wzmacniających
+• Ia do 1,6 × Ia odniesienia + 0,5 mA, najwyżej 150 mA. Niższe ograniczenia
+  dotyczą 6N6P, 6S19P i 6AS7. Ig2 do 1,7 × Ig2 odniesienia + 0,25 mA,
+  najwyżej 35 mA. Ik przybliżamy sumą Ia i Ig2, jeśli jest znany limit Ik.
+• Pa do 1,5 × mocy odniesienia, Pg2 do 1,6 × mocy odniesienia + 0,02 W.
+  Obowiązuje niższy wpisany limit karty lub profilu. Wartości po zaokrągleniu
+  zawiera CSV. KT66, KT77 i KT88 mają także ograniczenie sumy Pa i Pg2.
+• Próg Ua wynosi Ua zadane + 25 V, a G2 zadane + 15 V, z ograniczeniem do
+  wpisanej granicy + 3 V, jeśli jest znana. Margines dotyczy detekcji błędu.
+  Nie wolno traktować go jako dopuszczalnego podwyższenia nastawy.
+• Przy małym zapasie mocy pomiar S odbywa się jednostronnie od bardziej
+  ujemnego G1 do punktu pracy. Krok ok. 0,4 lub 0,8 V. Przy małym zapasie
+  napięcia albo mocy pomiar R może przebiegać od Ua − 10 V do Ua.
+  Dla 19 profili radiowych pominięto R i K. Szczegóły w audit.py i AVR/seq.h.
+• Przekroczenie prądu lub mocy na przetworzonych próbkach ma dodatkową
+  zwłokę 50 ms podczas pracy anody. Nie chroni przed szybkimi przepięciami.
+• EZ ma osobny test porównawczy DC z rezystorami w adapterze. 100 V przed
+  rezystorem i 11,5 mA progu STOP nie określają parametrów prostownika AC.
+
+Przed uruchomieniem
+Przeczytaj START.txt przed uruchomieniem.
+Symulacja nie sprawdza obwodów mocy, temperatur, polaryzacji sterownika
+na rzeczywistej płytce ani bezpieczeństwa wysokiego napięcia.

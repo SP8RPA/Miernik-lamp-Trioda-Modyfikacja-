@@ -1,0 +1,28 @@
+SP8RPA • AVT5229 RC9.5 • ATmega32 16 MHz, CYD 4" 320x480 ESP32-32E
+Wersja do prób serwisowych. Pomiar pozostaje w kodzie. Brak kwalifikacji na sprzęcie.
+Przeczytaj START.txt przed podłączeniem zasilania.
+Na czas programowania i prób komunikacji
+odłącz fizycznie WN, wyjmij lampę, wymontuj Q11 przy wyłączonym zasilaniu po
+potwierdzeniu rozładowania CE4. Użyj izolowanego zasilania logiki. Przed pomiarami sprawdź
+rozruch i wyłączenie wszystkich napięć na stanowisku serwisowym.
+1. CYD przez Wi-Fi wgraj RC9_5_CYD_APP.bin w trybie aktualizacji z menu panelu.
+Porównaj SHA256, zatwierdź instalację na panelu. Nie wpisuj adresu.
+Alternatywnie czysty CYD przez USB tylko RC9_5_CYD_FULL_0x0000.bin od 0x0000.
+Pełny obraz nadpisuje NVS, kalibrację, historię i sieci. Nie wysyłaj go przez OTA.
+2. USBasp na działającej konfiguracji 16 MHz EF C9, bez zmiany fuse.
+sudo avrdude -c usbasp -p m32 -B 100 -U lfuse:r:-:h -U hfuse:r:-:h
+sudo avrdude -c usbasp -p m32 -B 100 -U flash:w:RC9_5_M32_TC4426.hex:i
+Zapis kasuje dotychczasową Flash i może wyczyścić EEPROM. Weryfikacja automatyczna.
+3. Diagnostyka. Wiersz Alarm pokazuje napięcia z chwili zadziałania, kafelki bieżące.
+Po dotyku CYD wysyła jedno ACK_TRIP. Odpowiedź jest skorelowana z numerem żądania.
+Brak automatycznego kasowania. Na spadek napięcia reaguje komunikat o ponowieniu.
+Po usunięciu przyczyny ponów ręcznie. Bez aktualnego ADC brak zgody.
+Budowanie z katalogu projektu
+bash build95.sh
+cd CYD && python3 build9.py && python3 full95.py
+Test z katalogu projektu z simavr i avr-gcc (AVR95 wskazuje prefiks narzędzi)
+bash tests/rc95.sh 80
+UART v8. Tylko przy mask=0 oraz IDLE/TRIPPED pole second jest diagnostyczne.
+k=0x9500|odpowiedź, r=seq polecenia, s=przyczyna, h/a/g2 w chwili alarmu.
+Test simavr 80, 6,3 V przed startem, odmowa 5, spadek do zera, drugie żądanie,
+potwierdzenie 1 i IDLE. Testy nie potwierdzają działania panelu dotykowego na sprzęcie.

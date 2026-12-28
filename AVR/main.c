@@ -1,0 +1,166 @@
+#include <stdlib.h>
+#include "core.h"
+#include <util/atomic.h>
+#include "../CYD/src/protocol.h"
+#define HOT (TUG+TUA+TUG2+TMAR+TUG+TMAR+TUG+TUA+TMAR+TUA+TMAR+TUA+TMAR+FUG2+FUA+FUG+BIP+FUH+2)
+static volatile uint8_t sample_age=255,meas_age=255,phase,trip,half,pair,frozen,mask,send_due;
+static volatile uint16_t lease,total,job,quiet;
+static volatile Values outcome[2];
+static uint16_t seq,echo;
+static volatile uint8_t high_power_ms;
+static uint8_t rx[64],fill;
+static volatile uint8_t wr,rd;
+#include "adc.h"
+#include "limits.h"
+// Status.second only when mask==0 and stopped. No change to wire size.
+static volatile uint16_t ackSeq95;
+static volatile uint8_t ack95;
+static volatile Values snap95;
+static void cut(uint8_t reason){
+ uhset=ihset=uaset=ug2set=PWMUA=PWMUG2=0;
+ ug1set=ug1zer;pwm=0;PWMUH=0;TCCR0&=~(BIT(COM01)|BIT(COM00));
+ RSTSEL;SPKOFF;
+ high_power_ms=0;start=0;frozen=0;mask=0;lease=0;quiet=0;
+ if(reason){
+  snap95.h=uh;snap95.a=ua;snap95.g2=ug2;
+  snap95.g=ug1;snap95.ih=ih;snap95.ia=ia;snap95.i2=ig2;
+  snap95.s=reason==OUTPUT_ERR?(phase!=RUNNING?(uh>5?1:ua>10?2:3):4):0;
+  ack95=0;
+ }
+ phase=reason?TRIPPED:IDLE;trip=reason;
+}
+static void limit95(uint8_t kind){cut(OUTPUT_ERR);snap95.s=kind;}
+static uint8_t heater_ok(void){
+ if(!ih||!uh)return 0;
+ uint16_t x=lamptem.uhdef?uh:ih,y=lamptem.uhdef?lamptem.uhdef:lamptem.ihdef;
+ return x*10>=y*9 && x*10<=y*11;
+}
+static uint8_t ready(void){
+ return quiet>=1500 && !err && sample_age<200 && meas_age<100 &&
+ mrezadc>=640 && mrezadc<LOTEMP && uh<=5 && ua<=10 && ug2<=10 && ug1>=200;
+}
+static void load(uint8_t id){
+ if(id<100)memcpy_P(&guard,guards+id-2,sizeof guard);
+ typ=id;memcpy_P((void*)&lamptem,&lamprom[id],sizeof(katalog));
+ ug1ref=liczug1(lamptem.ug1def);zersrk();frozen=0;
+}
+static uint8_t canPair(uint8_t id){
+ if(id>=FLAMP-1 || lamptem.nazwa[7]!='1')return 0;
+ katalog other;memcpy_P(&other,&lamprom[id+1],sizeof(other));
+ return other.nazwa[7]=='2'&&!memcmp((void*)lamptem.nazwa,other.nazwa,7)&&
+ other.uhdef==lamptem.uhdef && other.ihdef==lamptem.ihdef;
+}
+#include "diode.h"
+static void step(void){
+ if(typ>=100){diodeStep();return;}
+ if(start==FUH+2){
+  if(!frozen||!heater_ok()||(unsigned)abs((int)ualcd-(int)lamptem.uadef)>3+lamptem.uadef/10||(unsigned)abs((int)ug2lcd-(int)lamptem.ug2def)>3+lamptem.ug2def/10||ua>10||ug2>10){limit95(5);return;}
+  outcome[half]=(Values){uhlcd,ihlcd,ug1lcd,ualcd,ialcd*(rangelcd?10U:1U),ug2lcd,ig2lcd,slcd,rlcd,klcd};
+  mask|=1<<half;
+  if(pair&&!half){half=1;load(typ+1);start=HOT;return;}
+  uint8_t done=mask;cut(0);mask=done;phase=COMPLETE;return;
+ }
+ #include "seq.h"
+ if(start)start--;
+}
+ISR(TIMER2_COMP_vect){
+ static uint8_t div;
+ if(++div>=100){div=0;send_due=1;}
+ if(sample_age<255)sample_age++;
+ if(meas_age<255)meas_age++;
+ if(quiet<60000)quiet++;
+ if(lease)lease--;
+ if(phase!=RUNNING){if(phase!=TRIPPED&&quiet>=1500&&meas_age<100&&(uh>5||ua>10||ug2>10))cut(OUTPUT_ERR);return;}
+ if(!lease){cut(LINK_ERR);return;}
+ if(err){cut(err);return;}
+ if(meas_age>=100||sample_age>=200||mrezadc<640){cut(TEMP_OR_ADC);return;}
+ if(uh>155||(lamptem.uhdef&&uh>lamptem.uhdef+8U)||ua>lamptem.uadef+25||
+    ug2>lamptem.ug2def+15){limit95(uh>155||(lamptem.uhdef&&uh>lamptem.uhdef+8U)?6:ua>lamptem.uadef+25?7:8);return;}
+ if(typ>=100){
+  if(ua>110||ug2>5||range||ia>1150){limit95(9);return;}
+  if(uaset&&!dHeat()){cut(BIAS_ERR);return;}
+ }
+ if(typ<100 && uaset){
+  uint32_t an=(uint32_t)ia*(range?10U:1U);
+  uint32_t pa=an*ua,pg=(uint32_t)ig2*ug2;
+  if(ua>guard.ma||ug2>guard.mg){limit95(ua>guard.ma?7:8);return;}
+  if(an>guard.ca||(guard.cg&&ig2>guard.cg)||
+     (guard.ik&&an+ig2>guard.ik)||pa>1000UL*guard.cp||
+     (guard.cpg&&pg>1000UL*guard.cpg)||
+     (guard.both&&pa+pg>1000UL*guard.both)){
+    if(++high_power_ms>=50){limit95(10);return;}
+  }else high_power_ms=0;
+ }else high_power_ms=0;
+ if(typ<100 && uaset && (ug1+10<lamptem.ug1def || !heater_ok())){cut(BIAS_ERR);return;}
+ if(++dziel==MRUG){dziel=0;step();}
+}
+ISR(USART_RXC_vect){
+ uint8_t u=UCSRA,c=UDR,n=(wr+1)&63;
+ if(!(u&(BIT(FE)|BIT(DOR)|BIT(PE)))&&n!=rd){rx[wr]=c;wr=n;}
+}
+static uint16_t corr(uint32_t x,uint32_t y){return x>y?x-y:0;}
+static void measure(void){
+ uint32_t t,h,b,a,i,g,f;uint8_t rg;
+ ATOMIC_BLOCK(ATOMIC_RESTORESTATE){t=mug1adc;h=muhadc;b=mihadc;a=muaadc;i=miaadc;g=mug2adc;f=mig2adc;rg=range;}
+ uint16_t gv= t*725<40960000UL?(((40960000UL-t*725)>>16)*509)/1000:0;
+ uint16_t hv=corr(h*509>>14,b*509>>16)/10,hi=b*509>>15,av=a*509/107436UL;
+ uint16_t ai=corr(i*509>>14,a*509*(rg?1:10)/4369064UL),g2v=g*509/107436UL,gi=corr(f*509>>13,g*5090/4369064UL);
+ ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+  if(rg==range){ug1=gv;uh=hv;ih=hi;ua=av;ia=ai;ug2=g2v;ig2=gi;meas_age=0;}
+ }
+}
+static void request(Request q){
+ ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+  if(q.op==HALT){if(phase==RUNNING)cut(0);return;}
+  if((uint16_t)(seq-q.seq)>3||q.seq==echo||((uint16_t)(seq-echo)<=3 && (uint16_t)(q.seq-echo)>32767U))return;
+  echo=q.seq;
+  if(phase==RUNNING){
+   if(q.op==KEEP&&q.job==job&&q.id==typ-half)lease=800;
+   else cut(LINK_ERR);
+   return;
+  }
+  if(q.op==ACK_TRIP&&phase==TRIPPED){
+   ackSeq95=q.seq;
+   ack95=sample_age>=200||meas_age>=100?2:mrezadc<640?3:mrezadc>=LOTEMP?4:
+         uh>5?5:ua>10?6:ug2>10?7:1;
+   if(ack95==1){err=0;cut(0);}
+   return;
+  }
+  if(q.op==HELLO){lease=800;return;}
+  if(q.op!=BEGIN_TEST||q.id<2||q.id>=FLAMP||!q.job||q.job==job||phase==TRIPPED||!lease||!ready())return;
+  load(q.id);
+  if(lamptem.nazwa[7]=='2'&&pgm_read_byte(&lamprom[q.id-1].nazwa[7])=='1'&&
+    !memcmp_P((void*)lamptem.nazwa,&lamprom[q.id-1],7))return;
+  job=q.job;half=mask=0;pair=canPair(typ);
+  tuh=(lamptem.nazwa[8]-'0')*240U;
+  dziel=0;start=tuh+(typ>=100?DSEC:HOT);total=start+(pair?(typ>=100?DSEC:HOT):0);lease=800;phase=RUNNING;
+ }
+}
+static void transmit(void){
+ Status x={0};x.tag=0xA4;x.proto=8;x.driver=DRIVER-4400;
+ x.seq=++seq;x.echo=echo;
+ ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+  x.state=phase;x.fault=err|trip;x.id=typ-half;x.part=half;x.mask=mask;
+  x.temp=((uint32_t)mrezadc*509)>>16;x.ready=ready()&&phase!=TRIPPED&&phase!=RUNNING;
+  x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?HOT:0);x.total=total;
+  x.live=(Values){uh,ih,ug1,ua,ia*(range?10U:1U),ug2,ig2,0,0,0};
+  if(!mask&&(phase==TRIPPED||phase==IDLE)){
+   x.second=snap95;x.second.r=ackSeq95;x.second.k=0x9500U|ack95;
+  }
+  if(mask&1)x.first=outcome[0];
+  if(mask&2)x.second=outcome[1];
+ }
+ x.crc=SIGN(x);
+ for(uint8_t j=0;j<sizeof(x);j++){while(!(UCSRA&BIT(UDRE))){}UDR=((uint8_t*)&x)[j];}
+}
+int main(void){
+ #include "init.h"
+ static Request q;
+ sei();
+ for(;;){
+  WDR;measure();
+  while(rd!=wr){uint8_t v=rx[rd];rd=(rd+1)&63;
+   if(frame(&q,&fill,sizeof q,0xc4,v))request(q);}
+  if(send_due){send_due=0;transmit();}
+ }
+}

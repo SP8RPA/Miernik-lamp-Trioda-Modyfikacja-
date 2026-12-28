@@ -1,0 +1,156 @@
+Miernik lamp PRO • SP8RPA • RC9.5
+Instrukcja aktualizacji w RC9_5.txt. Zacznij od zasad bezpieczeństwa poniżej.
+
+Przed pomiarami sprawdź rozruch, reset i zanik zasilania.
+Kontrola na stanowisku z obciążeniem zastępczym obejmuje przebiegi Ugs Q11 i Uh
+w tych stanach, G1, napięcia i ograniczenia prądowe, wyłączenie po STOP i zaniku UART,
+działanie LM35 i kalibrację torów ADC. Nie wykonano tych badań na Twojej płytce.
+
+ZANIM PODŁĄCZYSZ
+W mierniku występuje niebezpieczne napięcie ponad 300 V. Prace przy części
+wysokonapięciowej powierz osobie z kwalifikacjami. Odłącz miernik od sieci
+i wszystkich źródeł zasilania. Odczekaj co najmniej 10 minut. Przed dotknięciem
+płytki potwierdź odpowiednim miernikiem rozładowanie CE4 i brak napięć.
+Sam upływ czasu nie wystarcza. Nie zwieraj kondensatorów.
+Na czas programowania i prób komunikacji WN fizycznie odłączone, lampa wyjęta, Q11 IRF9540 wymontowany.
+Przy resecie oraz ISP program nie kontroluje linii sterującej żarzeniem.
+Nie polegaj na stanie ekranu jako potwierdzeniu braku napięcia. Układ G1 może pracować.
+Do prób AVT używaj tylko odseparowanego zasilania niskonapięciowego wg dokumentacji AVT.
+Jeśli nie możesz spełnić tych warunków, uruchom sam panel CYD przez USB.
+
+Połącz według docs/AVT5229_RC8_UART.pdf. Wyjmij U2 MAX202. Jeżeli jest wlutowany,
+nie podłączaj równolegle izolatora. Wykonaj adapter na właściwej płytce z odstępem
+izolacyjnym wg TI. ISO7721DWV bez F, 8 pinów. Dwa lokalne kondensatory 100 nF
+i dwa rezystory 10 kΩ. Nie łącz mas ani szyn zasilania przez barierę.
+U2.16 → 1, U2.12 ← 2, U2.11 → 3, U2.15 → 4.
+CYD 3V3 → 8, IO32 → 7, IO25 ← 6, GND → 5. Patrz na nadruki, nie kolory.
+Nie używaj złącza DB9. Nie podawaj 5 V na GPIO panelu. CYD z osobnego
+powerbanku USB. Unikaj obejścia izolacji przez PC, oscyloskop lub inne masy.
+Izolator transmisji nie zapewnia samodzielnie bezpieczeństwa całego urządzenia.
+OBSŁUGA KATALOGU
+Wybierz lampę → Rodzaj → wybierz grupę. Wszystkie kasuje filtr. Sortowanie przełączasz
+przyciskiem A-Z → Z-A → Typ → A-Z. W trybie Typ lampy są grupowane według mierzonej
+sekcji, a wewnątrz grupy alfabetycznie. Sortowanie zmienia tylko kolejność na ekranie.
+74 nazwy profili obejmują 108 rekordów sekcji, w tym 5 prostowników EZ. Profile T, P, H
+tej samej lampy są osobnymi pozycjami. AZ1 i AZ11 są wyłączone w obu urządzeniach.
+Kategorie główne są rozłączne. Mocy, Radiowe i Kombinowane są dodatkowymi filtrami
+i mogą się pokrywać. Radiowe obejmuje 19 profili z RC6. Mocy to wybrane lampy
+końcowe i regulacyjne. Wyszukiwarka przyjmuje początek nazwy lub alias, np. 12AX7.
+Ulubione działają w bieżącym filtrze do restartu panelu. Zmiana rodzaju czyści zapytanie.
+Oznaczenia zastępcze pomagają wyszukiwać. Zawsze porównaj cokół, grzejnik, dopuszczalne
+obciążenia i wersję producenta. Skróty 6H2P itp. odwzorowują część znaków cyrylicy.
+Żaden alias nie przełącza nastaw automatycznie.
+
+KARTA LAMPY
+Po wybraniu modelu dotknij Karta lampy. Działa również bez ATmegi. Przycisk Anoda
+zmienia wyświetlaną sekcję. Parametry pokazują zaprogramowany punkt pracy. G1 (-V)
+to wartość bezwzględna napięcia ujemnego. Przy żarzeniu prądowym wyświetlamy mA.
+Granice pokazują wybrane dane dla wersji z podanego źródła. Nie są to nastawy.
+Ik to prąd katody, w kodzie przybliżony przez Ia + Ig2. Pa ref. to Ua × Ia w punkcie
+odniesienia. Kreski oznaczają brak danych lub brak zastosowania. Progi STOP to
+zabezpieczenia programu, które nie zastępują sprzętowych. Zadziała najniższe ograniczenie.
+Progi prądów i mocy są sprawdzane na przetworzonych próbkach z dodatkową zwłoką 50 ms
+podczas załączonej anody. Próbkowanie, uśrednianie i układ mocy wnoszą własne opóźnienie.
+W trybie EZ działa osobna sekwencja DC. Próby nie wymagają zmiany fuse od RC7.
+Przy ostrzeżeniu o limicie przerwij próbę i sprawdź adapter, napięcia, obciążenie i kalibrację.
+Nie traktuj przerwania jako oceny zużycia lampy. Sprawna lampa o większym prądzie
+również może wywołać STOP. Zestawienie i odsyłacze zawiera Katalog_RC8.html.
+Szczegóły algorytmu i zastrzeżenia podano w Audyt.txt. Przed zasileniem przeczytaj
+poniższe ograniczenia sterownika. Stosuj tę samą wersję protokołu w AVR i CYD.
+
+PROSTOWNIKI    /    Wersja pomiarowa do prób serwisowych
+Najpierw przeczytaj AVT5229_RC8_Prostowniki.pdf i zasady bezpieczeństwa powyżej.
+Wybierz lampę → Rodzaj → Prostowniki → typ → Schemat → Podstawka lub Nastawy.
+Diagramy działają też na samym CYD z USB.
+Wymagany osobny adapter. Zwykła podstawka bez rezystorów grozi przeciążeniem.
+Osobne rezystory szeregowe 10 kΩ / 25 W, 1%, ≥400 V w A1 i A2. Bez kondensatora
+na wyjściu. Przy pierwszym uruchomieniu sprawdź REL2 i rzeczywisty wybór gniazda.
+Dla EZ używaj tylko H1 i H2 z AVT. Nie łącz żadnego końca żarzenia EZ z K.
+
+Po 60 s wygrzewania pomiar A1 i A2 kolejno z przerwą na opadnięcie napięcia.
+Wynik to średnia 4 odczytów na sekcję. Napięcie 100 V jest przed rezystorem, prąd do ok. 10 mA.
+Uf to oszacowanie z U i I, zależne od rezystorów i kalibracji. Sprawdź wynik bliski zeru.
+Różnica w % jest odniesiona do średniej. Nie ma miarodajnej skali zużycia dla takiego testu.
+W przypadku obu prądów zerowych nie wylicza się różnicy. Sprawdź żarzenie i adapter.
+To próba przewodzenia DC. Nie bada napięcia wstecznego, udaru ładowania ani pracy znamionowej.
+Historia i CSV zachowują oba prądy. J11 oznacza A1, J21 oznacza A2. S, R, K = 999
+oznaczają brak wyniku. Dobierz lampy
+dla prostowników pokazuje wynik obu diod ostatniej próby, bez oceny między lampami.
+Poniższe informacje o ocenie Ia/S odnoszą się do lamp wzmacniających.
+
+SCHEMATY LAMP RADIOWYCH NA PANELU
+Wybierz lampę → Rodzaj → Radiowe → typ → Schemat → Podstawka lub Nastawy.
+Schematy możesz obejrzeć na samym CYD z USB. Wybierz Wszystkie, aby wyłączyć filtr.
+19 profili radiowych korzysta z gniazd J i pasywnych adapterów. Nie wkładaj tych
+lamp do stałych podstawek A–I według samego kształtu cokołu. Tylko jedna lampa naraz.
+Widok panelu od przodu, od lewej
+Gniazdo   A1       A2       G2       G1       K        H1      H2
+Kolor     czerwony czerwony zielony  żółty    niebieski biały   biały
+Pin J5    2        1        3        5        6        7       8
+J5.4 to ekran przewodu G1. G1 przez 10 kΩ bezpośrednio przy podstawce.
+Nie łącz H1 ani H2 z K. Pod gniazdami na CYD są numery nóżek lampy, kreska oznacza
+brak przewodu. A2 pozostaje wolne we wszystkich 19 profilach. Rysunki podstawek
+w AVT5229_RC6_Adaptery.pdf i na CYD pokazują stronę lutowania. Używaj osłoniętych
+przewodów i gniazd o izolacji odpowiedniej dla WN. Przed próbą sprawdź każdy przewód
+i numerację z kartą lampy. Przepinaj po odłączeniu zasilania i sprawdzeniu rozładowania.
+
+W RC6 doszło 10 typów i 12 profili
+B8A   EL41, EL42, EF41, EF42, EBC41 (trioda), EAF42 (pentoda)
+B9A   EBF89 (pentoda), ECL80P, ECL80T, ECH81H, ECH81T
+B7G   EF95
+Wcześniejsze profile to triody EABC80 i EBC81 oraz EF80, EF85, EF89, EF183, EF184.
+T oznacza triodę, P pentodę, H heptodę. Każda sekcja ECL80 i ECH81 wymaga osobnego
+połączenia. Dla ECH81H badamy prąd stały przy G3 połączonej z K, G2 i G4 razem.
+Nie mierzymy nachylenia przemiany. W nowych 12 profilach nachylenie wyznaczamy
+jednostronnie od bardziej ujemnego G1 do punktu pracy. Wartości porównawcze Ia i S
+są przybliżone, zwłaszcza w punktach dobranych z wykresów. Wymagają kontroli
+na lampach wzorcowych. Nie kwalifikuj lampy wyłącznie na podstawie oceny ekranu.
+
+W 19 profilach przyjęto 60 s wygrzewania, pomiar Ia i S. Współczynniki R i K
+pominięto, aby nie podnosić Ua o dodatkowe 10 V. W CSV liczba 999 oznacza w tych
+kolumnach wynik niedostępny. Napięcie G1 jest stałe w punkcie odniesienia i zmienia
+się podczas pomiaru nachylenia. Polaryzacja stała jest przybliżeniem układu
+z rezystorem katodowym, np. EF80 przy Rk 160 Ω i Ik 12,5 mA daje ok. −2 V.
+Odczyt S dla słabych prądów jest wrażliwy na rozdzielczość i kalibrację.
+Procentów nie używaj jako jedynego kryterium
+odrzucenia lampy. Funkcje diod, emisja w innych punktach i praca w.cz. nie są sprawdzane.
+Symulacja sprawdza logikę programu przy zadanych odczytach. Nie odwzorowuje fizycznych
+przetwornic, przepięć ani wzbudzeń w.cz. Testy serwisowe są nadal konieczne.
+
+Dokumentacja
+https://serwis.avt.pl/manuals/AVT5229.pdf
+https://www.ti.com/lit/ds/symlink/iso7721.pdf
+https://www.lcdwiki.com/4.0inch_ESP32-32E_Display
+AVT5229 rysunki 4 i 7, tabela 1. Karty i zestawienia wykorzystane dla adapterów oraz nastaw
+https://www.r-type.org/pdfs/eabc80.pdf
+https://www.r-type.org/exhib/ace0014.htm
+https://www.r-type.org/pdfs/ef80.pdf
+https://www.r-type.org/pdfs/ef85.pdf
+https://www.r-type.org/pdfs/ef89.pdf
+https://www.r-type.org/pdfs/ef183.pdf
+https://www.r-type.org/pdfs/ef184.pdf
+https://www.r-type.org/exhib/aaq0217.htm
+https://r-type.org/exhib/aaq0029.htm
+https://www.r-type.org/exhib/abv0037.htm
+https://www.r-type.org/exhib/aaq0488.htm
+https://www.r-type.org/exhib/acp0016.htm
+
+Karty dla rozszerzenia RC6
+https://www.r-type.org/pdfs/ef41.pdf
+https://www.r-type.org/pdfs/ef42.pdf
+https://www.r-type.org/pdfs/ebc41.pdf
+https://www.r-type.org/pdfs/eaf42.pdf
+https://www.r-type.org/pdfs/ebf89.pdf
+https://www.r-type.org/pdfs/ech81.pdf
+https://www.r-type.org/pdfs/ecl80.pdf
+https://www.r-type.org/pdfs/el41.pdf
+https://www.r-type.org/pdfs/el42-1.pdf
+https://www.r-type.org/pdfs/ef95.pdf
+https://frank.pocnet.net/sheets/030/e/EL41.pdf
+
+Karty prostowników
+https://www.r-type.org/exhib/acp0055.htm
+https://www.r-type.org/exhib/abn0152.htm
+https://www.r-type.org/exhib/aaa0818.htm
+https://www.r-type.org/exhib/aaa1748.htm
+https://www.r-type.org/exhib/aaq0487.htm
