@@ -1,0 +1,29 @@
+MIERNIK LAMP PRO • SP8RPA • RC9.6
+AVT5229, ATmega32 16 MHz, ESP32 4 MB
+
+Przed programowaniem odłącz zasilania i wysokie napięcie. Potwierdź rozładowanie kondensatorów i brak napięcia. Pierwsze uruchomienie wykonaj z odłączonym WN, bez lampy. Sprawdź stan żarzenia podczas rozruchu, resetu i w spoczynku. Nie rozpoczynaj pomiaru przy nieoczekiwanym napięciu lub alarmie.
+
+1. ATmega32, USBasp, terminal w katalogu rozpakowanego pakietu
+sudo avrdude -c usbasp -p m32 -B 100 -U flash:w:RC9_6_M32_TC4426.hex:i
+AVRDUDE po zapisie weryfikuje pamięć. Jeśli nie zgadza się sygnatura, przerwij.
+
+2. Wybierz TYLKO jeden ekran. Pozostaw dotychczasowe połączenia RC9.5.
+CYD40 = 4″ LCDWiki E32R40T, RX IO25, TX IO32
+CYD28 = 2,8″ ESP32-2432S028 ST7789 z XPT2046, RX IO35, TX IO22
+UART 38400 8N1. GPIO wyłącznie 3,3 V. Schematy izolacji w katalogu UART.
+
+Aktualizacja z RC9.5 przez Wi-Fi
+Na CYD otwórz Ustawienia → Wi-Fi i aktualizacja → Aktualizacja przez Wi-Fi.
+Wpisz adres w przeglądarce, przepisz kod i wybierz odpowiedni plik APP.bin. Porównaj SHA-256 z SHA256SUMS i zatwierdź na CYD. Zachowaj zasilanie do restartu. W RC9.5 oba ekrany miały ten sam identyfikator OTA i komunikat mógł wskazywać 4″ nawet na ekranie 2,8″. Przy pierwszej aktualizacji sam sprawdź nazwę pliku. Od RC9.6 kod w panelu wymaga osobnego znacznika dla danego modelu.
+
+Czysty panel lub ponowna instalacja przez USB
+Podłącz sam panel. W programatorze ESP32 wybierz jeden odpowiedni plik FULL_0x0000.bin od 0x0000. Nadpisuje ustawienia, kalibrację i historię panelu. Dotknij kolejnych znaczników. W wersji 2,8″ krótkie naciśnięcie BOOT podczas kalibracji zmienia obrót i kolory. Przytrzymanie BOOT przez 2 s na ekranie głównym uruchamia kalibrację ponownie.
+
+3. Funkcje
+• Sześć przycisków menu głównego. Dobierz lampy → Para lub Kwartet. Ustaw tolerancję 1–25% i wybierz próbę wzorcową. Przycisk 5% przywraca domyślną tolerancję.
+• Wpisy w historii mają trwałe numery. Zapisuj numer na lampie. Kolejne pomiary tego samego egzemplarza to osobne wpisy. W pamięci pozostaje 20 ostatnich ukończonych prób.
+• Dobór wymaga tego samego profilu i ważnego Ia i S w każdej sekcji. Pomija prostowniki. Granice różnic napięć między próbami wynoszą 5% dla Uh, 3% dla Ua, 0,1 V dla G1 i 3 V dla G2. Różnica = 200 × |a−b| / (a+b). Dla grupy liczy się największa różnica ze wszystkich par i odpowiadających sobie sekcji. CYD pokazuje też najbliższy zestaw poza tolerancją. WWW wybiera kolejno najlepsze rozłączne zestawy w tolerancji, bez gwarancji największej liczby zestawów.
+• Ocena opiera się na niższym z odsetków Ia i S względem punktu odniesienia. Poniżej 40% bardzo słaba, 40–69% słaba, 70–84% użyteczna, 85–99% dobra, od 100% bardzo dobra. Powyżej 120% dowolnego parametru sprawdź wynik. Dla niektórych profili ocena jest ograniczona. Duża asymetria oznacza różnicę ponad 20% między porównywalnymi sekcjami. Nie oznacza to procentu pozostałej żywotności.
+• Ustawienia → Alarmy pokazują sześć ostatnich zdarzeń. Kasowanie aktywnego alarmu pozostaje w diagnostyce.
+• Zwykła strona WWW działa pod adresem IP panelu w zaufanej sieci lokalnej. Pokazuje historię, filtr, porównanie, grupy, alarmy i trend Ia do 180 próbek. Wykres zbiera próbki w otwartej przeglądarce. Nie jest charakterystyką lampy. Wpisy producenta, numeru i notatek pozostają lokalnie w tej przeglądarce. Wydruk lub zapis PDF przez okno drukowania. Data na raporcie oznacza dzień wydruku. CSV zawiera parametry elektryczne i numer próby. Podgląd bez logowania, bez zdalnego START.
+• W trybie serwisowym przeglądarka z internetem może sprawdzić najnowsze wydanie GitHub i pobrać zgodny APP dla danego panelu. Instalacja wymaga kodu i lokalnej akceptacji. Aktualizacja ATmegi wyłącznie przez ISP. Przy braku zgodnego wydania wybierz APP ręcznie.

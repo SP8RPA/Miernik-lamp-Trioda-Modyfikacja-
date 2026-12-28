@@ -1,5 +1,5 @@
-Miernik lamp PRO • SP8RPA • RC9.5
-Instrukcja aktualizacji w RC9_5.txt. Zacznij od zasad bezpieczeństwa poniżej.
+Miernik lamp PRO • SP8RPA • RC9.6
+Instrukcja aktualizacji w RC9_6.txt. Zacznij od zasad bezpieczeństwa poniżej.
 
 Przed pomiarami sprawdź rozruch, reset i zanik zasilania.
 Kontrola na stanowisku z obciążeniem zastępczym obejmuje przebiegi Ugs Q11 i Uh

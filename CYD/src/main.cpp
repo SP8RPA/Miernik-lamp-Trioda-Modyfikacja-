@@ -91,6 +91,7 @@ static void poll(){
   uint8_t c=Serial2.read();
   if(frame(&p,&fill,sizeof p,0xa4,c))UI::packet(p);
  }
+ Results::saveAlarms();
  if(UI::writeLog){UI::writeLog=false;Results::save();UI::sdok=logResults();}
 }
 void loop(){

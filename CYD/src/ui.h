@@ -1,4 +1,5 @@
 #pragma once
+#include <stdlib.h>
 #include "protocol.h"
 #include "fonts.h"
 #include "catalog.h"
@@ -51,7 +52,7 @@ void icon(int x,int y,int i,Color c){
  if(i==4)for(int j=0;j<2;j++){rect(x+j*16,y+2,12,24,c,5);rect(x+2+j*16,y+4,8,20,panel,4);rect(x+5+j*16,y+10,2,9,c);}
  if(i==5)for(int j=0;j<3;j++){rect(x,y+4+j*9,28,2,c);rect(x+(j==1?17:5),y+1+j*9,6,8,c);}
 }
-enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,Wireless=48};
+enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,AlarmPage,Wireless=48};
 int page=Home,sel=4,base=0,hist[20],used=0,progress=0,active=0,which=0;
 bool fav[108],only=false,detail=false;char query[8]={};int len=0;
 bool equal(const char*a,const char*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
@@ -92,29 +93,10 @@ int amps(int i,int slot){return record[slot].value[i-sel].ia;}
 int slope(int i,int slot){return record[slot].value[i-sel].s;}
 int ia(int i){return amps(i,sampleId);}
 int gm(int i){return slope(i,sampleId);}
+#include "selection96.h"
 const char *faultText(){
  if(!online)return "Brak łączności z ATmegą";
- if(link.fault&32)return "Utrata łączności podczas pomiaru";
- if((link.fault&128)&&diag95()&&link.state==TRIPPED){
-  switch(link.second.s){
-   case 1:return "Żarzenie w spoczynku";
-   case 2:return "Anoda w spoczynku";
-   case 3:return "G2 w spoczynku";
-   case 5:return "Błąd końca pomiaru";
-   case 6:return "Limit żarzenia";
-   case 7:return "Limit napięcia anody";
-   case 8:return "Limit napięcia G2";
-   case 9:return "Limit prostownika";
-   case 10:return "Limit prądu lub mocy";
-  }
- }
- if(link.fault&128)return "Przekroczony limit";
- if(link.fault&64)return "Błąd polaryzacji lub żarzenia";
- if(link.fault&16)return "Czujnik LM35 lub pomiar ADC";
- if(link.fault&8)return "Przegrzanie radiatora";
- if(link.fault&4)return "Przeciążenie G2";
- if(link.fault&2)return "Przeciążenie anody";
- if(link.fault&1)return "Przeciążenie żarzenia";
+ if(link.fault)return reason96(link.fault,diag95()?link.second.s:0);
  return link.ready?"Sprawdź podstawkę i lampę":"Sprawdź napięcia i LM35";
 }
 bool allowed(){return online&&validBoard(link.driver)&&link.ready&&!link.fault&&
@@ -195,17 +177,18 @@ void socketPage(){
 #include "socketmap.h"
 void paint(){
  rect(0,0,480,320,bg);const Lamp &d=db[sel];bool two=doubleTube(sel);
+ if(page==AlarmPage){alarmPage();return;}if(page==Pairs){matchPage();return;}
  if(page==Types){categories();return;}if(page==Card||page==Bounds||page==Stops){card();return;}
- if(sel>=98&&used&&(page==Result||page==Pairs)){diodeResult();return;}
+ if(sel>=98&&used&&(page==Result)){diodeResult();return;}
  if((page==Socket||page==Point||page==Bananas)&&sel>=79){socketPage();return;}
  if(page==Home){
- txt(12,22,"AVT5229 RC9.5",2);
+ txt(12,22,"AVT5229 RC9.6",2);
  bool ip=wifiInfo[0]>='0'&&wifiInfo[0]<='9';
  if(ip)txt(455-width(wifiInfo,1),22,"IP",0,dim,1);
  txt(465,22,wifiInfo,1,ip?green:dim,1);
  rect(12,43,456,1,button);txt(14,65,"Wybrana lampa",0,dim);txt(142,65,d.name,2);txt(466,65,!online?"Sprawdź UART":link.fault?"Alarm":link.ready?"Gotowy":"Kontrola",0,cyan,1);
  const char*names[]={"Wybierz lampę","Rozpocznij","Wyniki","Historia","Dobierz lampy","Ustawienia"};
- const char*sub[]={"Katalog i ulubione","Sprawdź podstawkę","Ostatnia próba","Ostatnie 20 prób","Porównaj wyniki","Wi-Fi i diagnostyka"};
+ const char*sub[]={"Katalog i ulubione","Sprawdź podstawkę","Ostatnia próba","Ostatnie 20 prób","Pary i kwartety","Wi-Fi i diagnostyka"};
  for(int i=0;i<6;i++){int x=12+i%2*232,y=86+i/2*77;
  Color c=i==1?green:panel;rect(x,y,224,69,c,7);icon(x+12,y+19,i,i==1?bg:i==0?gold:cyan);
  txt(x+50,y+25,names[i],1,i==1?bg:white);txt(x+50,y+48,sub[i],0,i==1?bg:dim);hit(x,y,224,69,20+i);}
@@ -243,7 +226,7 @@ void paint(){
  if(allowed())btn(65,207,350,48,"START",40,green,2);
  btn(12,264,456,46,"Anuluj",Home);
  }else if(page==Run){
- head(pending?"Oczekiwanie":"Pomiar");txt(12,69,d.name,2);
+ head(pending?"Oczekiwanie":link.live.k==0x9600&&link.live.r?"Nagrzewanie":"Pomiar");txt(12,69,d.name,2);
  txt(180,69,two?(link.part?"Sekcja 2 / 2":"Sekcja 1 / 2"):"Jedna sekcja",1,cyan);
  txt(466,69,fmt((link.left+3)/4,0," s"),2,white,1);
  bar(12,92,456,progress,gold);
@@ -255,39 +238,32 @@ void paint(){
  }else if(page==Cancel){head("Pomiar przerwany");txt(240,100,link.fault||!online?faultText():"Brak pełnego wyniku",1,gold,2);
  txt(240,148,"Sprawdź rzeczywiste napięcia.",1,white,2);
  txt(240,187,"Nie wyjmuj lampy pod napięciem.",1,red,2);foot("Menu",Home,"Diagnostyka",More);}
- else if(page==Result || page==Pairs){
- bool pair=page==Pairs;head(pair?"Dobierz lampy":triodeRadio(sel)?"Wynik triody":"Wyniki");
- if(!used||(pair&&!active)){txt(240,110,pair?"Wybierz dwie próby tej samej lampy":"Nie masz jeszcze wyników",1,white,2);
- txt(240,155,pair?"Zacznij od wyboru w historii.":"Najpierw wykonaj pomiar.",1,dim,2);foot("Menu",Home,pair&&used?"Historia":"Wybierz lampę",pair&&used?History:List);}
+ else if(page==Result){
+ head(triodeRadio(sel)?"Wynik triody":"Wyniki");
+ if(!used){txt(240,110,"Nie masz jeszcze wyników",1,white,2);foot("Menu",Home,"Wybierz lampę",List);}
  else {
  int i=sel+which;const auto &u=db[i];bool uncertain=sel==31||sel==74;int a=uncertain?-1:pct(ia(i),10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),u.s),m=a<s?a:s;
- txt(13,69,d.name,2);txt(468,69,sel>=79?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":"Sprawdź",2,m<85||a>120||s>120?gold:green,1);
+ txt(13,69,d.name,2);txt(468,69,sel>=79?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||sel>=79?gold:green,1);
  for(int j=0;j<2;j++){int y=103+j*33;txt(13,y,j?"S":"Ia",1,cyan);txt(51,y,j?gm(i)>=999?"--":fmt(gm(i),1," mA/V"):fmt(ia(i),2," mA"));int val=j?s:a;bar(175,y-6,218,val<0?0:val,j?cyan:green);txt(467,y,ratio(val),1,white,1);}
  bool same=two&&d.s==db[sel+1].s&&d.ia==db[sel+1].ia&&d.g==db[sel+1].g;
- if(pair){
- int j=1;while(j<used&&hist[j]!=sel)j++;
- if(j>=used){txt(12,178,"Potrzebne są dwie próby tego typu",1,dim);txt(12,215,"Powtórz pomiar.",1,cyan);}
- else{
- txt(12,171,two?"Ostatnie dwie próby - sekcja 1":"Ostatnie dwie próby",1,dim);
- txt(12,213,"Różnica",1);txt(142,213,"Ia");txt(178,213,delta(ia(i),amps(i,j)),1,cyan);
- txt(302,213,"S");txt(336,213,d.s&&gm(i)<999&&slope(i,j)<999?delta(gm(i),slope(i,j)):"--",1,cyan);
- }}
- else if(two){btn(12,161,219,43,"Sekcja 1",35,which?button:cyan);btn(240,161,228,43,"Sekcja 2",36,which?cyan:button);
- if(same){txt(13,230,"Różnica sekcji",0,dim);txt(178,230,"Ia");txt(207,230,delta(ia(sel),ia(sel+1)),1,cyan);txt(332,230,"S");txt(355,230,d.s&&gm(sel)<999&&gm(sel+1)<999?delta(gm(sel),gm(sel+1)):"--",1,cyan);}
+ if(two){btn(12,161,219,43,"Sekcja 1",35,which?button:cyan);btn(240,161,228,43,"Sekcja 2",36,which?cyan:button);
+ if(same){txt(13,218,"Różnica sekcji",0,dim);txt(178,218,"Ia");txt(207,218,delta(ia(sel),ia(sel+1)),1,cyan);txt(332,218,"S");txt(355,218,d.s&&gm(sel)<999&&gm(sel+1)<999?delta(gm(sel),gm(sel+1)):"--",1,cyan);
+ bool asym=(ia(sel)+ia(sel+1)&&diff96(ia(sel),ia(sel+1))>2000)||(d.s&&gm(sel)<999&&gm(sel+1)<999&&gm(sel)+gm(sel+1)&&diff96(gm(sel),gm(sel+1))>2000);
+ txt(240,242,asym?"Duża asymetria / powtórz pomiar":"Ocena orientacyjna",0,asym?gold:dim,2);}
  else txt(240,230,"Różne parametry sekcji",1,dim,2);
  } else txt(240,198,sel>=79?note(sel):"Jedna sekcja - bez porównania",1,dim,2);
- foot("Menu",Home,pair?"Powtórz":detail?"Szczegóły":"Nowy pomiar",pair||!detail?Ready:Info);
+ foot("Menu",Home,detail?"Szczegóły":"Nowy pomiar",!detail?Ready:Info);
  }}
  else if(page==History){head("Historia pomiarów");
  if(!used)txt(240,148,"Brak pomiarów",1,dim,2);
- for(int j=0;j<4&&base+j<used;j++){int z=base+j;rect(12,53+j*50,456,45,panel,6);txt(25,75+j*50,fmt(used-z),1,dim);txt(77,75+j*50,db[hist[z]].name,1);txt(447,75+j*50,"Wynik  >",1,cyan,1);hit(12,53+j*50,456,45,400+z);}
+ for(int j=0;j<4&&base+j<used;j++){int z=base+j;rect(12,53+j*50,456,45,panel,6);txt(25,75+j*50,fmt(numbers[z]),1,dim);txt(126,75+j*50,db[hist[z]].name,1);txt(295,75+j*50,fmt(record[z].value[0].ia,2," mA"),0,dim,2);txt(447,75+j*50,"Wynik  >",1,cyan,1);hit(12,53+j*50,456,45,400+z);}
  foot("Menu",Home,base+4<used?"Dalej":"Początek",37);}
  else if(page==Settings){head("Ustawienia");btn(12,62,456,56,detail?"Tryb zaawansowany":"Tryb podstawowy",38,detail?gold:cyan);
  txt(15,143,detail?"Dostęp do parametrów i diagnostyki":"Tylko wybór lampy, pomiar i wyniki",1,dim);
- btn(12,175,456,60,"Wi-Fi i aktualizacja",48,button);
+ btn(12,175,220,60,"Wi-Fi i OTA",48,button);btn(240,175,228,60,"Alarmy",65,button);
  foot("Menu",Home,"Diagnostyka",More);}
  else if(page==More){
- head("Diagnostyka RC9.5");
+ head("Diagnostyka RC9.6");
  bool snap=online&&diag95()&&link.state==TRIPPED;
  txt(240,snap?55:65,ackView?ackMsg():faultText(),snap?0:1,ackView==1?green:gold,2);
  if(snap){
@@ -322,7 +298,14 @@ void go(int key){
  case 21:page=Ready;break;
  case 22:if(used){sel=hist[0];sampleId=0;}which=0;page=Result;break;
  case 23:base=0;page=History;break;
- case 24:if(used){sel=hist[0];sampleId=0;}active=used;page=Pairs;which=0;break;
+ case 24:anchor=0;page=Pairs;break;
+ case 60:howMany=6-howMany;break;
+ case 61:if(tol>1)tol--;break;
+ case 62:if(tol<25)tol++;break;
+ case 63:tol=5;break;
+ case 64:if(used)anchor=(anchor+1)%used;break;
+ case 65:alarmAt=0;page=AlarmPage;break;
+ case 66:alarmAt=alarmAt+1<alarmCount?alarmAt+1:0;break;
  case 25:page=Settings;break;
  case 43:pick(6);break;
  case 42:pick(8);break;
@@ -346,7 +329,7 @@ void go(int key){
 }
 bool tap(int x,int y){for(int i=0;i<count;i++){Area a=areas[i];if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h){go(a.key);return true;}}return false;}
 void savePair(){
- for(int j=19;j>0;--j){hist[j]=hist[j-1];record[j]=record[j-1];}
+ for(int j=19;j>0;--j){numbers[j]=numbers[j-1];hist[j]=hist[j-1];record[j]=record[j-1];}
  hist[0]=sel;record[0].value[0]=link.first;record[0].value[1]=link.second;
  if(used<20)used++;
  sampleId=0;which=doubleTube(sel)?1:0;active=1;page=Result;

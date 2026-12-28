@@ -14,7 +14,10 @@ static const esp_partition_t *target=nullptr;
 static uint32_t since,start;
 static int fails;
 static char digest[65];
-static const char marker[]="SP8RPA_AVT5229_E32R40T_RC8UART_OTA_V1";
+// Keep RC9.5 upload compatibility. Require a second board-specific tag thereafter.
+static const volatile char legacy[]="SP8RPA_AVT5229_E32R40T_RC8UART_OTA_V1";
+static const char marker[]="SP8RPA_AVT5229_OTA2_CYD40";
+
 static void redraw(){UI::dirty=true;}
 static void stop(){
  nearNet.clearKey();server.stop();Mesh::reset();WiFi.mode(WIFI_OFF);mode=MENU;target=nullptr;
@@ -60,7 +63,7 @@ static bool getBytes(WiFiClient &c,uint8_t *p,size_t n,uint32_t t){
 }
 static bool upload(WiFiClient &c,uint32_t n){
  target=esp_ota_get_next_update_partition(nullptr);
- if(!target||target==esp_ota_get_running_partition()||n<300000||n>target->size)return false;
+ if(legacy[0]!=83||!target||target==esp_ota_get_running_partition()||n<300000||n>target->size)return false;
  static uint8_t bytes[2048+sizeof marker];
  uint32_t t=millis(),offset=0;size_t carry=0;bool found=false;
  esp_ota_handle_t h=0;
@@ -82,13 +85,14 @@ static bool upload(WiFiClient &c,uint32_t n){
  return true;
 }
 static void request(WiFiClient &c){
- uint32_t t=millis();String first,s,code,host;long n=0;
+ uint32_t t=millis();String first,s,code,host,expected;long n=0;
  if(!line(c,first,t))return;
  int count=0;
  do{
   if(++count>40||!line(c,s,t))return;
   int k=s.indexOf(':');if(k<=0)continue;
   String key=s.substring(0,k),v=s.substring(k+1);v.trim();key.toLowerCase();
+  if(key=="x-sha256")expected=v;
   if(key=="host")host=v;
   if(key=="x-cyd")code=v;
   if(key=="content-length")n=v.toInt();
@@ -113,11 +117,12 @@ static void request(WiFiClient &c){
  if(first.startsWith("POST /ota ")&&n>0){
   msg="Trwa przesyłanie. Nie wyłączaj zasilania.";render();
   if(upload(c,n)){
+   if(expected.length()&&expected!=digest){target=nullptr;msg="Niezgodna suma pliku";redraw();answer(c,400,"Błąd SHA-256. Instalacja anulowana.");return;}
    mode=VERIFY;since=millis();redraw();
    answer(c,200,"Plik odebrany. Porównaj SHA-256 z oryginałem i zatwierdź na ekranie CYD.");return;
   }
   msg="Błąd pliku lub transmisji";redraw();
-  answer(c,400,"Błąd. Wymagany zgodny plik APP.bin dla CYD RC9 lub nowszy.");return;
+  answer(c,400,"Błąd. Wymagany zgodny plik APP.bin dla CYD40 RC9.6 lub nowszy.");return;
  }
  answer(c,400,"Sprawdź nazwę sieci i hasło (8-63 bajty).");
 }
@@ -170,7 +175,7 @@ static void paint(){
  if(mode==NETWORKS){nearNet.drawList();return;}
  if(mode==KEYS){nearNet.drawKey();return;}
  if(mode==SCANNING){txt(240,150,"Szukam sieci 2,4 GHz...",2,cyan,2);return;}
- txt(14,24,"Wi-Fi  /  RC9.5",2);txt(465,24,"SERWIS",1,gold,1);
+ txt(14,24,"Wi-Fi  /  RC9.6",2);txt(465,24,"SERWIS",1,gold,1);
  rect(12,46,456,1,button);
  if(mode==MENU){
   txt(240,70,"Wyłącz WN. Pomiar jest zablokowany.",1,gold,2);

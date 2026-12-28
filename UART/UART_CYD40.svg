@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="532" viewBox="0 0 1160 532" font-family="DejaVu Sans, sans-serif"><title>AVT5229 i CYD przez ISO7721DWV</title>
+<rect x="0" y="0" width="1160" height="532" rx="14" fill="#071522"/>
+<text x="28" y="42" font-weight="600" font-size="27" fill="#eff7ff" text-anchor="start">AVT5229   /   UART z izolacją</text>
+<text x="1132" y="41" font-weight="600" font-size="20" fill="#78deed" text-anchor="end">RC9.6     •     38 400 bit/s     •     8N1</text>
+<rect x="24" y="70" width="318" height="300" rx="14" fill="#143049"/>
+<text x="42" y="108" font-weight="600" font-size="21" fill="#eff7ff" text-anchor="start">ATmega32   ·   U3</text>
+<text x="42" y="138" font-weight="400" font-size="17" fill="#bfd0de" text-anchor="start">Pola U2 po wyjęciu MAX202</text>
+<rect x="424" y="70" width="312" height="300" rx="14" fill="#143049"/>
+<text x="442" y="108" font-weight="600" font-size="21" fill="#eff7ff" text-anchor="start">ISO7721DWV</text>
+<text x="442" y="138" font-weight="400" font-size="17" fill="#bfd0de" text-anchor="start">8 pinów, widok z góry</text>
+<rect x="818" y="70" width="318" height="300" rx="14" fill="#143049"/>
+<text x="836" y="108" font-weight="600" font-size="21" fill="#eff7ff" text-anchor="start">CYD   ·   E32R40T</text>
+<text x="836" y="138" font-weight="400" font-size="17" fill="#bfd0de" text-anchor="start">Złącze opisane I2C</text>
+<path d="M580 155V359" stroke="#7993a7" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="42" y="190" font-weight="600" font-size="21" fill="#ffc366" text-anchor="start">16    V5D  /  5 V</text>
+<text x="443" y="190" font-weight="600" font-size="21" fill="#ffc366" text-anchor="start">1   VCC1</text>
+<text x="836" y="190" font-weight="600" font-size="21" fill="#ffc366" text-anchor="start">3V3  /  3,3 V</text>
+<text x="717" y="190" font-weight="600" font-size="21" fill="#ffc366" text-anchor="end">VCC2   8</text>
+<path d="M342 183h82" stroke="#ffc366" stroke-width="4"/>
+<path d="M736 183h82" stroke="#ffc366" stroke-width="4"/>
+<text x="42" y="241" font-weight="600" font-size="21" fill="#54eaca" text-anchor="start">12    RXD  /  U3 pin 14</text>
+<text x="443" y="241" font-weight="600" font-size="21" fill="#54eaca" text-anchor="start">2   OUTA</text>
+<text x="836" y="241" font-weight="600" font-size="21" fill="#54eaca" text-anchor="start">IO32  /  TX</text>
+<text x="717" y="241" font-weight="600" font-size="21" fill="#54eaca" text-anchor="end">INA   7</text>
+<path d="M342 234h82" stroke="#54eaca" stroke-width="4"/>
+<path d="M373 234l18 -11v22z" fill="#54eaca"/>
+<path d="M736 234h82" stroke="#54eaca" stroke-width="4"/>
+<path d="M767 234l18 -11v22z" fill="#54eaca"/>
+<text x="42" y="292" font-weight="600" font-size="21" fill="#7fcbff" text-anchor="start">11    TXD  /  U3 pin 15</text>
+<text x="443" y="292" font-weight="600" font-size="21" fill="#7fcbff" text-anchor="start">3   INB</text>
+<text x="836" y="292" font-weight="600" font-size="21" fill="#7fcbff" text-anchor="start">IO25  /  RX</text>
+<text x="717" y="292" font-weight="600" font-size="21" fill="#7fcbff" text-anchor="end">OUTB   6</text>
+<path d="M342 285h82" stroke="#7fcbff" stroke-width="4"/>
+<path d="M393 285l-18 -11v22z" fill="#7fcbff"/>
+<path d="M736 285h82" stroke="#7fcbff" stroke-width="4"/>
+<path d="M787 285l-18 -11v22z" fill="#7fcbff"/>
+<text x="42" y="343" font-weight="600" font-size="21" fill="#d2dce4" text-anchor="start">15    GND</text>
+<text x="443" y="343" font-weight="600" font-size="21" fill="#d2dce4" text-anchor="start">4   GND1</text>
+<text x="836" y="343" font-weight="600" font-size="21" fill="#d2dce4" text-anchor="start">GND</text>
+<text x="717" y="343" font-weight="600" font-size="21" fill="#d2dce4" text-anchor="end">GND2   5</text>
+<path d="M342 336h82" stroke="#d2dce4" stroke-width="4"/>
+<path d="M736 336h82" stroke="#d2dce4" stroke-width="4"/>
+<text x="26" y="411" font-weight="600" font-size="19" fill="#eff7ff" text-anchor="start">AVT   •   100 nF między 1 i 4</text>
+<text x="26" y="442" font-weight="600" font-size="19" fill="#bfd0de" text-anchor="start">10 kΩ między 1 i 3</text>
+<text x="612" y="411" font-weight="600" font-size="19" fill="#eff7ff" text-anchor="start">CYD   •   100 nF między 8 i 5</text>
+<text x="612" y="442" font-weight="600" font-size="19" fill="#bfd0de" text-anchor="start">10 kΩ między 8 i 7</text>
+<text x="26" y="498" font-weight="600" font-size="21" fill="#ffc366" text-anchor="start">Oddzielne zasilania i masy. CYD z osobnego powerbanku USB. GPIO tylko 3,3 V.</text>
+</svg>

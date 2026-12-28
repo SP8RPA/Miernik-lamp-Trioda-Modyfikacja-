@@ -4,37 +4,44 @@
 
 Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATmega32 steruje pomiarem, a dotykowy panel CYD 4″ lub 2,8″ z ESP32 zastępuje wyświetlacz znakowy i enkoder. Całą obsługę pomiaru można przeprowadzić bez Wi-Fi.
 
-**[RC9.5 · ATmega32 i CYD 4″ (ZIP)](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.5/RC9_5_Wsady.zip)** · [Wydanie RC9.5](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/tag/RC9.5) · [Instalacja](RC9_5.txt) · [Podłączenie CYD](#podłączenie-cyd-do-atmegi) · [Licencje](LICENSE.md)
+**[CYD 4″ + ATmega32 · ZIP](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.6/RC9_6_CYD40_Wsady.zip)** · **[CYD 2,8″ + ATmega32 · ZIP](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.6/RC9_6_CYD28_Wsady.zip)**
 
-**[CYD 2,8″ ST7789 · wsady i źródła](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/raw/main/CYD28/RC9_5_CYD28.zip)** · [Instalacja i schemat dla 2,8″](CYD28/README.md)
+[Wydanie RC9.6](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/tag/RC9.6) · [Instalacja](RC9_6.txt) · [Schemat 4″](UART/UART_CYD40.svg) · [Schemat 2,8″](CYD28/README.md) · [Licencje](LICENSE.md)
+
+## Co nowego w RC9.6
+
+- **Pary i kwartety.** Wybierz próbę wzorcową i tolerancję od 1 do 25%. Panel porówna prąd anodowy (Ia) i nachylenie (S) w odpowiadających sobie sekcjach. Jeśli żadna grupa się nie mieści, pokaże najbliższy zestaw.
+- **Historia z numerami prób.** Zapisz numer na lampie, żeby po pomiarze całej partii odnaleźć dobrane egzemplarze. Panel pamięta 20 ostatnich prób i 6 ostatnich alarmów.
+- **Podgląd w przeglądarce.** Filtruj wyniki, porównuj lampy, obserwuj wykres Ia i drukuj raporty lub zapisuj je jako PDF. Notatki zostają w przeglądarce.
+- **Aktualizacje z GitHuba.** W trybie serwisowym przeglądarka sprawdza dostępność nowszej wersji dla danego ekranu. Instalację potwierdzasz na panelu. ATmegę nadal programuje się przez ISP.
 
 | ECC85 · sekcja 1 | ECC85 · sekcja 2 |
 |---|---|
 | ![Miernik SP8RPA z lampą ECC85, prąd anodowy 6,66 mA](docs/ECC85-1.jpg) | ![Miernik SP8RPA z lampą ECC85, prąd anodowy 3,10 mA](docs/ECC85-2.jpg) |
 
-| Pomiar ECC81 | Wynik i porównanie sekcji |
+| Pomiar ECC83 | Porównanie sekcji |
 |---|---|
-| ![Przebieg pomiaru ECC81](docs/ekrany/pomiar.png) | ![Ocena i zgodność sekcji ECC81](docs/ekrany/wynik.png) |
+| ![Pomiar](docs/ekrany/pomiar.png) | ![Wyniki](docs/ekrany/wynik.png) |
 
-*Ekrany RC9.5 z przykładowymi odczytami.*
+*Ekrany RC9.6 z przykładowymi odczytami.*
 
 ## Co potrafi miernik
 
 - Wyszukuje lampy po nazwie i aliasie. Katalog zawiera **74 profile i 108 sekcji**, w tym lampy radiowe i pięć profili prostowników EZ. Można filtrować i sortować według typu.
 - Pokazuje nastawy, mapę podstawek A–I oraz schematy adapterów dla wybranych lamp.
-- Porównuje obie połówki lampy i pomaga dobierać pary. Zapisuje 20 ostatnich prób w panelu i opcjonalnie plik CSV na microSD.
+- Porównuje obie połówki lampy i pomaga dobierać pary i kwartety. Zapisuje 20 ostatnich prób w panelu i opcjonalnie plik CSV na microSD.
 - Łączy się z zapisaną siecią Wi-Fi. Po wpisaniu IP panelu w przeglądarce można obejrzeć bieżące odczyty, historię i pobrać CSV. Aktualizacja OTA obejmuje panel CYD.
 - Po alarmie pokazuje zapamiętane napięcia obok aktualnych odczytów. Po dotknięciu przycisku informuje o potwierdzeniu, odmowie lub braku odpowiedzi ATmegi.
 
 ## Obsługa na ekranie CYD
 
-| Menu główne | Filtrowanie katalogu |
+| CYD 4″ · menu | CYD 4″ · dobór pary |
 |---|---|
-| ![Menu](docs/ekrany/menu.png) | ![Rodzaje lamp](docs/ekrany/katalog.png) |
-| **Karta lampy EF80** | **Połączenia adaptera EF80** |
-| ![Nastawy EF80](docs/ekrany/karta.png) | ![Adapter EF80 od strony lutowania](docs/ekrany/adapter.png) |
-| **Wybór podstawki dla ECC83** | **Diagnostyka po alarmie** |
-| ![Podstawka G](docs/ekrany/podstawka.png) | ![Napięcia przy alarmie i po jego ustąpieniu](docs/ekrany/alarm.png) |
+| ![Menu](docs/ekrany/menu.png) | ![Para](docs/ekrany/pair.png) |
+| **CYD 4″ · kwartet** | **CYD 4″ · dziennik alarmów** |
+| ![Kwartet](docs/ekrany/quad.png) | ![Alarmy](docs/ekrany/alarm.png) |
+| **CYD 2,8″ · menu** | **CYD 2,8″ · kwartet** |
+| ![Menu 2,8″](docs/ekrany/mini-menu.png) | ![Kwartet 2,8″](docs/ekrany/mini-quad.png) |
 
 ## Wsady i uruchomienie
 
@@ -42,11 +49,13 @@ Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATm
 
 | Urządzenie | Plik | Sposób instalacji |
 |---|---|---|
-| ATmega32 DIP40, 16 MHz | [HEX](RC9_5_M32_TC4426.hex) | USBasp przez CON2 |
-| CYD LCDWiki E32R40T, 4 MB | [APP](CYD/RC9_5_CYD_APP.bin) | Aktualizacja przez Wi-Fi |
-| Czysty CYD 4″ | [FULL z bootloaderem](CYD/RC9_5_CYD_FULL_0x0000.bin) | USB od `0x0000`. Nadpisuje ustawienia i historię |
+| ATmega32 DIP40, 16 MHz | [HEX](RC9_6_M32_TC4426.hex) | USBasp przez CON2 |
+| CYD 4″ LCDWiki E32R40T | [APP](OTA/RC9_6_CYD40_APP.bin) · [FULL](CYD/RC9_6_CYD40_FULL_0x0000.bin) | [Źródła](CYD/src) |
+| CYD 2,8″ ESP32-2432S028 ST7789 + XPT2046 | [APP](OTA/RC9_6_CYD28_APP.bin) · [FULL](CYD28/RC9_6_CYD28_FULL_0x0000.bin) | [Źródła](CYD28/src) |
 
-[Instrukcja instalacji i kompilacji](RC9_5.txt) · [Sumy SHA-256](RC9_5_SHA256.txt) · [Izolowany UART](docs/AVT5229_RC8_UART.pdf) · [Kod AVR](AVR) · [Kod CYD 4″](CYD/src)
+**APP** służy do aktualizacji przez Wi-Fi. Przy przejściu z RC9.5 wybierz plik ręcznie według rozmiaru ekranu. **FULL** zawiera bootloader i partycje. Wgraj przez USB od `0x0000` na czysty panel ESP32 4 MB. Pełny obraz nadpisuje ustawienia, kalibrację i historię.
+
+[Instrukcja](RC9_6.txt) · [Sumy SHA-256](SHA256SUMS) · [Kod AVR](AVR) · [Kompilacja](BUILD.md)
 
 Podgląd WWW działa bez logowania. Używaj go tylko w zaufanej sieci lokalnej. Pomiar uruchamia się na ekranie urządzenia.
 
@@ -67,7 +76,7 @@ Podgląd WWW działa bez logowania. Używaj go tylko w zaufanej sieci lokalnej. 
 
 Użyj **ISO7721DWV** w obudowie 8-pinowej, bez przyrostka F. Na CYD E32R40T przewody trafiają do złącza **I2C**. Program przypisuje tym pinom UART2, **38 400 bit/s, 8N1**. Gniazdo opisane UART na CYD służy do innego połączenia.
 
-![Schemat izolowanego UART między podstawką U2 i CYD](docs/UART_RC95.svg)
+![Schemat izolowanego UART między podstawką U2 i CYD](UART/UART_CYD40.svg)
 
 | Kierunek | Droga sygnału |
 |---|---|
@@ -80,7 +89,7 @@ Użyj **ISO7721DWV** w obudowie 8-pinowej, bez przyrostka F. Na CYD E32R40T prze
 
 **Próba łączności bez stopni mocy.** Przy odłączonym zasilaniu sprawdź ciągłość U2–U3, licząc piny od znacznika od strony elementów. Odłącz USBasp. Po uruchomieniu samej logiki otwórz **Ustawienia → Diagnostyka**. Sprawdź, czy licznik RX rośnie. Odczyty żarzenia, anody i G2 powinny być bliskie zeru. Nie naciskaj START. Jeśli wystąpi alarm, przerwij próbę i ustal przyczynę.
 
-[Połączenia do druku, PDF z RC8 — ten sam UART](docs/AVT5229_RC8_UART.pdf) · [AVT5229, rys. 4](https://serwis.avt.pl/manuals/AVT5229.pdf#page=4) · [ISO7721, obudowa DWV](https://www.ti.com/lit/ds/symlink/iso7721.pdf#page=6) · [Konfiguracja UART w RC9.5](CYD/src/main.cpp)
+[Połączenia do druku, PDF z RC8 — ten sam UART](docs/AVT5229_RC8_UART.pdf) · [AVT5229, rys. 4](https://serwis.avt.pl/manuals/AVT5229.pdf#page=4) · [ISO7721, obudowa DWV](https://www.ti.com/lit/ds/symlink/iso7721.pdf#page=6) · [Konfiguracja UART w RC9.6](CYD/src/main.cpp)
 
 ## Plany
 

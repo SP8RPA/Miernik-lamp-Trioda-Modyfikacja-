@@ -20,4 +20,4 @@ with cf.ThreadPoolExecutor(5) as pool:
  obj=list(pool.map(compilefile,[Path('src/main.cpp'),]+[f for d in libs for f in d.glob('*') if f.suffix in ('.cpp','.c')]+sorted(f for f in (root/'cores/esp32').glob('*') if f.suffix in ('.cpp','.c'))))
 sp.check_call([prefix+'ar','cr','build/core.a']+obj[2:])
 sp.check_call([prefix+'g++']+['-L'+str(sdk/q) for q in ['lib','ld','dio_qspi']]+flags('c.elf.flags')+['-Wl,--start-group']+obj[:2]+['build/core.a']+flags('c.elf.libs')+['-Wl,--end-group','-Wl,-EL','-o','build/rc9.elf'])
-sp.check_call([sys.executable,'-m','esptool','--chip','esp32','elf2image','--flash_mode','dio','--flash_freq','40m','--flash_size','4MB','--elf-sha256-offset','0xb0','-o','RC9_5_CYD_APP.bin','build/rc9.elf'])
+sp.check_call([sys.executable,'-m','esptool','--chip','esp32','elf2image','--flash_mode','dio','--flash_freq','40m','--flash_size','4MB','--elf-sha256-offset','0xb0','-o','RC9_6_CYD40_APP.bin','build/rc9.elf'])

@@ -91,7 +91,7 @@ ISR(TIMER2_COMP_vect){
     if(++high_power_ms>=50){limit95(10);return;}
   }else high_power_ms=0;
  }else high_power_ms=0;
- if(typ<100 && uaset && (ug1+10<lamptem.ug1def || !heater_ok())){cut(BIAS_ERR);return;}
+ if(typ<100 && uaset){if(ug1+10<lamptem.ug1def){cut(BIAS_ERR);return;}if(!heater_ok()){limit95(!ih?11:12);return;}}
  if(++dziel==MRUG){dziel=0;step();}
 }
 ISR(USART_RXC_vect){
@@ -142,8 +142,10 @@ static void transmit(void){
  ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
   x.state=phase;x.fault=err|trip;x.id=typ-half;x.part=half;x.mask=mask;
   x.temp=((uint32_t)mrezadc*509)>>16;x.ready=ready()&&phase!=TRIPPED&&phase!=RUNNING;
-  x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?HOT:0);x.total=total;
+  x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?(typ>=100?DSEC:HOT):0);x.total=total;
   x.live=(Values){uh,ih,ug1,ua,ia*(range?10U:1U),ug2,ig2,0,0,0};
+  x.live.k=0x9600U; /* telemetry version, not a result */
+  if(phase==RUNNING){uint16_t dwell=typ>=100?DSEC:HOT; x.live.r=start>dwell?start-dwell:0;}
   if(!mask&&(phase==TRIPPED||phase==IDLE)){
    x.second=snap95;x.second.r=ackSeq95;x.second.k=0x9500U|ack95;
   }

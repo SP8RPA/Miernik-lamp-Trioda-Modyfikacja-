@@ -8,7 +8,7 @@ static uint8_t dHeat(void){
 static void diodeStep(void){
  static uint16_t sumV,sumI;
  if(start==tuh+DSEC)uhset=lamptem.uhdef;
- if(start<=DSEC&&!dHeat()){cut(BIAS_ERR);return;}
+ if(start<=DSEC&&!dHeat()){limit95(!ih?11:12);return;}
  if(start==DSEC){
   if(ua>3||ug2>3){cut(OUTPUT_ERR);return;}
   if(half){SETSEL;}else{RSTSEL;}

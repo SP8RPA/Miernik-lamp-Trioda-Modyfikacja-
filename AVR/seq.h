@@ -14,7 +14,7 @@
       }
       if( start == (    (TUG+TUA+TUG2+TMAR+TUG+TMAR+TUG+TUA+TMAR+TUA+TMAR+TUA+TMAR+FUG2+FUA+FUG+(BIP-0)+FUH+2)) )
 		{
-			if(!heater_ok()){cut(OUTPUT_ERR);return;}
+			if(!heater_ok()){limit95(!ih?11:12);return;}
             if( (lamptem.nazwa[7] == '2') || (lamptem.nazwa[7] == 29) ) { SETSEL; } // anoda 2		
 		   ug1set = ug1ref - guard.step; // UgR
 		}

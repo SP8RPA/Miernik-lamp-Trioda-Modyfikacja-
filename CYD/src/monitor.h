@@ -19,9 +19,9 @@ static esp_err_t readOnly(httpd_req_t *req){
  httpd_resp_set_type(req,"application/json");
  Results::Reading r;
  portENTER_CRITICAL(&mux);r=snapshot;portEXIT_CRITICAL(&mux);
- char *data=(char*)malloc(8192);
+ char *data=(char*)malloc(12288);
  if(!data)return httpd_resp_send_500(req);
- Results::Json out{data,8192};
+ Results::Json out{data,12288};
  esp_err_t res=out.make(r,millis())?httpd_resp_send(req,data,out.buf-data):httpd_resp_send_500(req);
  free(data);return res;
 }

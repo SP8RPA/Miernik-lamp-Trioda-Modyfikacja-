@@ -1,17 +1,17 @@
-# Miernik lamp PRO · CYD 2,8″ · RC9.5
+# Miernik lamp PRO · CYD 2,8″ · RC9.6
 
-Wariant dla ESP32-2432S028 z 4 MB flash, ST7789 i rezystancyjnym dotykiem XPT2046. Sprawdź oznaczenia przed wgraniem. Płytki z ILI9341 wyglądają podobnie. Program zachowuje katalog, pomiary, historię, Wi-Fi i podgląd WWW. ATmega32 z RC9.5 pozostaje bez zmian.
+Wariant dla ESP32-2432S028 z 4 MB flash, ST7789 i rezystancyjnym dotykiem XPT2046. Sprawdź oznaczenia przed wgraniem. Płytki z ILI9341 wyglądają podobnie. Program zachowuje katalog, pomiary, historię, Wi-Fi i podgląd WWW. Użyj wspólnego wsadu RC9.6 do ATmegi32.
 
 ## Pierwsze uruchomienie
 
 1. Odłącz wysokie napięcie. Programuj sam panel przez USB, odłączony od miernika.
-2. W programatorze przeglądarkowym wybierz ESP32 i jeden plik **RC9_5_CYD28_FULL_0x0000.bin** pod adresem **0x0000**. Plik zawiera bootloader i partycje. Nadpisuje ustawienia i historię. Kolejne aktualizacje przez Wi-Fi na tej wersji wykonuj plikiem **RC9_5_CYD28_APP.bin**. Nie mieszaj wsadów 4″ i 2,8″.
+2. W programatorze przeglądarkowym wybierz ESP32 i jeden plik **RC9_6_CYD28_FULL_0x0000.bin** pod adresem **0x0000**. Plik zawiera bootloader i partycje. Nadpisuje ustawienia i historię. Kolejne aktualizacje przez Wi-Fi na tej wersji wykonuj plikiem **RC9_6_CYD28_APP.bin**. Nie mieszaj wsadów 4″ i 2,8″.
 3. Podczas kalibracji krótkim naciśnięciem BOOT możesz zmieniać kolory i obrót. Dotknij kolejno czterech znaczników rysikiem. Czwarty sprawdza poprawność kalibracji. Aby ją powtórzyć, przytrzymaj BOOT przez 2 s w menu głównym.
 4. Odłącz zasilania przed montażem. Sprawdź rozładowanie kondensatorów. Po podłączeniu UART sprawdź komunikację w diagnostyce przy odłączonym wysokim napięciu.
 
 ## Izolowany UART · 38 400 bit/s · 8N1
 
-![Schemat połączeń z ISO7721DWV](UART_CYD28.svg)
+![Schemat połączeń z ISO7721DWV](../UART/UART_CYD28.svg)
 
 U2 pozostaje puste po wyjęciu MAX202. ISO7721DWV bez przyrostka F. CYD z osobnego powerbanku USB. Nie łącz mas obu stron izolatora. GPIO pracują z 3,3 V.
 
@@ -30,6 +30,6 @@ Kondensatory 100 nF przy pinach 1–4 i 8–5. Rezystory 10 kΩ między 1–3 i 
 
 ## Weryfikacja i źródła
 
-Sprawdzono kompilację i programowy test interfejsu. Dopasowanie mechaniczne, obraz, dotyk i UART wymagają sprawdzenia na egzemplarzu 2,8″. Do kompilacji w katalogu CYD użyj Arduino ESP32 2.0.17, xtensa-esp32-elf 8.4.0 2021r2-patch5 i esptool 4.8.1. Ustaw ESP_CORE i XTENSA_PREFIX zgodnie z build9.py, uruchom `python3 build9.py && python3 full95.py`.
+Sprawdzono kompilację i programowy test interfejsu. Dopasowanie mechaniczne, obraz, dotyk i UART wymagają sprawdzenia na egzemplarzu 2,8″. Do kompilacji w katalogu CYD28 użyj Arduino ESP32 2.0.17, xtensa-esp32-elf 8.4.0 2021r2-patch5 i esptool 4.8.1. Ustaw ESP_CORE i XTENSA_PREFIX zgodnie z build9.py, uruchom `python3 build9.py && python3 full96.py`.
 
 [Projekt Tomasza SP8RPA](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-) · [Piny CYD](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/PINS.md) · [Warianty wyświetlacza](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/issues/278)

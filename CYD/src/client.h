@@ -32,7 +32,7 @@ void packet(const Status &in){
  if((in.echo||lastConfirmed)&&(uint16_t)(in.seq-in.echo)>0&&(uint16_t)(in.seq-in.echo)<=4){
   if(good<5)good++;
  }else good=0;
- lastConfirmed=good>0;online=good>=3;
+ lastConfirmed=good>0;online=good>=3;observeAlarm();
  if(before!=online||prevFault!=link.fault||prevReady!=link.ready)dirty=true;
  if(page!=Run){
   if(ackView==9){
