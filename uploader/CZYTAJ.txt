@@ -1,0 +1,20 @@
+SP8RPA • AVT5229 • RC9.6 • TC4426 • USBasp
+Rozpakuj ZIP. Sprawdź oznaczenie U4. Wymagana ATmega32 skonfigurowana na 16 MHz.
+Odłącz wysokie napięcie i zasilanie stopni mocy. Sprawdź brak napięć.
+Podłącz USBasp do CON2 przy wyłączonym zasilaniu. Zapewnij jedno zasilanie logiki.
+Linux Mint — w terminalu w katalogu paczki uruchom bash start.sh
+Jeśli brakuje AVRDUDE, użyj sudo apt install avrdude
+Windows 10/11 — uruchom START.cmd. Wymagany sterownik USBasp i AVRDUDE
+z konfiguracją w PATH lub obok skryptu. https://github.com/avrdudes/avrdude/releases
+Po kontroli sygnatury wpisz 4426 i Enter, aby zapisać. Sam Enter kończy test.
+Programowanie bez kopii, bez zapisu fuse bitów. Kasowanie Flash może wyczyścić EEPROM.
+Nie odłączaj USBasp do końca weryfikacji. Po błędzie pozostaw stopnie mocy odłączone.
+To pakiet tylko dla ATmegi. CYD pozostaje bez zmian.
+
+Automatyczna aktualizacja
+START.cmd i start.sh pobierają HEX z najnowszego wydania GitHub.
+Sprawdzają nazwę, rozmiar i SHA-256. Błąd zatrzymuje instalację.
+Linux wymaga Python 3, Windows używa Windows PowerShell.
+Tylko test pobierania bez USBasp — START.cmd --check lub bash start.sh --check
+Tryb bez internetu — OFFLINE.cmd lub bash offline.sh. Używa wyłącznie RC9.6 z ZIP.
+Sprawdź w opisie pobranego wydania zgodność z oprogramowaniem panelu.

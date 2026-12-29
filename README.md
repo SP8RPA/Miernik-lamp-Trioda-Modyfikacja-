@@ -8,7 +8,7 @@ Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATm
 
 [Wydanie RC9.6](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/tag/RC9.6) · [Instalacja](RC9_6.txt) · [Schemat 4″](UART/UART_CYD40.svg) · [Schemat 2,8″](CYD28/README.md) · [Licencje](LICENSE.md)
 
-[**Uploader ATmega32 · Windows i Linux**](#automatyczne-wgrywanie-rc96-do-atmegi32)
+[**Uploader ATmega32 · Windows i Linux**](#automatyczne-wgrywanie-najnowszego-wsadu-do-atmegi32)
 
 ## Co nowego w RC9.6
 
@@ -61,16 +61,22 @@ Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATm
 
 Podgląd WWW działa bez logowania. Używaj go tylko w zaufanej sieci lokalnej. Pomiar uruchamia się na ekranie urządzenia.
 
-## Automatyczne wgrywanie RC9.6 do ATmegi32
+## Automatyczne wgrywanie najnowszego wsadu do ATmegi32
 
-[Pobierz uploader z plikiem HEX · Windows i Linux](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.6/Uploader_RC9_6_TC4426.zip)
+[Pobierz automatyczny uploader · Windows i Linux](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.6/Uploader_RC9_6_TC4426.zip)
+
+Przy każdym uruchomieniu uploader pobiera HEX dla ATmegi32 z najnowszego wydania GitHub i sprawdza jego rozmiar oraz SHA-256. Panel CYD aktualizujesz osobno.
 
 Rozpakuj ZIP i otwórz folder `TC4426`. Odłącz wysokie napięcie i zasilanie stopni mocy. Po sprawdzeniu braku napięć podłącz USBasp do CON2. Do programowania zasil tylko logikę z jednego źródła.
 
 - **Windows 10/11** — zainstaluj sterownik USBasp. Umieść [AVRDUDE](https://github.com/avrdudes/avrdude/releases) z plikami konfiguracyjnymi obok `START.cmd` lub dodaj jego katalog do PATH. Uruchom `START.cmd`.
-- **Linux Mint / Ubuntu** — jeśli brakuje AVRDUDE, wykonaj `sudo apt install avrdude`. W folderze z rozpakowanym wsadem otwórz terminal i uruchom `bash start.sh`.
+- **Linux Mint / Ubuntu** — jeśli brakuje AVRDUDE, wykonaj `sudo apt install avrdude python3`. W folderze z rozpakowanym wsadem otwórz terminal i uruchom `bash start.sh`.
 
 Po sprawdzeniu pliku i sygnatury ATmegi wpisz numer odczytany z U4 i zatwierdź Enterem. **Sam Enter kończy test bez zapisu.** Poczekaj na potwierdzenie weryfikacji. Skrypt nie tworzy kopii i nie zmienia fuse bitów. Zapis Flash może skasować EEPROM.
+
+**Bez internetu** — uruchom `OFFLINE.cmd` lub `bash offline.sh`, aby wgrać RC9.6 dołączony do ZIP-a. Po błędzie pobierania program nie przechodzi sam do starszej wersji.
+
+**Test bez programatora** — w terminalu uruchom `START.cmd --check` (Windows CMD) lub `bash start.sh --check` (Linux).
 
 [Skrypt Windows](uploader/START.cmd) · [Skrypt Linux](uploader/start.sh)
 
