@@ -8,6 +8,8 @@ Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATm
 
 [Wydanie RC9.6](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/tag/RC9.6) · [Instalacja](RC9_6.txt) · [Schemat 4″](UART/UART_CYD40.svg) · [Schemat 2,8″](CYD28/README.md) · [Licencje](LICENSE.md)
 
+[**Uploader ATmega32 · Windows i Linux**](#automatyczne-wgrywanie-rc96-do-atmegi32)
+
 ## Co nowego w RC9.6
 
 - **Pary i kwartety.** Wybierz próbę wzorcową i tolerancję od 1 do 25%. Panel porówna prąd anodowy (Ia) i nachylenie (S) w odpowiadających sobie sekcjach. Jeśli żadna grupa się nie mieści, pokaże najbliższy zestaw.
@@ -58,6 +60,19 @@ Modernizacja miernika lamp elektronowych **AVT5229**. Na oryginalnej płycie ATm
 [Instrukcja](RC9_6.txt) · [Sumy SHA-256](SHA256SUMS) · [Kod AVR](AVR) · [Kompilacja](BUILD.md)
 
 Podgląd WWW działa bez logowania. Używaj go tylko w zaufanej sieci lokalnej. Pomiar uruchamia się na ekranie urządzenia.
+
+## Automatyczne wgrywanie RC9.6 do ATmegi32
+
+[Pobierz uploader z plikiem HEX · Windows i Linux](https://github.com/SP8RPA/Miernik-lamp-Trioda-Modyfikacja-/releases/download/RC9.6/Uploader_RC9_6_TC4426.zip)
+
+Rozpakuj ZIP i otwórz folder `TC4426`. Odłącz wysokie napięcie i zasilanie stopni mocy. Po sprawdzeniu braku napięć podłącz USBasp do CON2. Do programowania zasil tylko logikę z jednego źródła.
+
+- **Windows 10/11** — zainstaluj sterownik USBasp. Umieść [AVRDUDE](https://github.com/avrdudes/avrdude/releases) z plikami konfiguracyjnymi obok `START.cmd` lub dodaj jego katalog do PATH. Uruchom `START.cmd`.
+- **Linux Mint / Ubuntu** — jeśli brakuje AVRDUDE, wykonaj `sudo apt install avrdude`. W folderze z rozpakowanym wsadem otwórz terminal i uruchom `bash start.sh`.
+
+Po sprawdzeniu pliku i sygnatury ATmegi wpisz numer odczytany z U4 i zatwierdź Enterem. **Sam Enter kończy test bez zapisu.** Poczekaj na potwierdzenie weryfikacji. Skrypt nie tworzy kopii i nie zmienia fuse bitów. Zapis Flash może skasować EEPROM.
+
+[Skrypt Windows](uploader/START.cmd) · [Skrypt Linux](uploader/start.sh)
 
 ## Zmiany na oryginalnej płytce AVT5229
 
