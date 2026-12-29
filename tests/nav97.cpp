@@ -51,10 +51,10 @@ int main(){
   }
  }
  int checked=0;
- for(int pg=0;pg<2;pg++){
-  for(int j=0;j<6;j++){
+ for(int pg=0;pg<3;pg++){
+  for(int j=0;j<6&&pg*6+j<patchCount;j++){
    press(80+j,PatchView);checked++;
-   if(!patchId)show("tri");
+   if(!patchId)show("tri");if(patchId==16)show("mag");
    if(other97()>=0){int initial=patchId;press(73,PatchView);++checked;
     if(patchId==1)show("pent97");
     if(patchId==5){show("dec");assert(equal(atlas[5].contact[1],"10"));}
@@ -62,9 +62,9 @@ int main(){
    }
    press(Back97,PatchMenu);assert(sel==4&&!starts);
   }
-  if(pg==0)press(75,PatchMenu);
+  if(pg<2)press(75,PatchMenu);
  }
- assert(checked==20);press(74,PatchMenu);press(Back97,List);
+ assert(checked==22);press(74,PatchMenu);press(74,PatchMenu);press(Back97,List);
  for(int i=36;i<=41;i++){go(100+i);press(72,PatchView);assert(equal(atlas[patchId].profile,db[i].name));press(Back97,Ready);press(Back97,List);}
  sel=4;show("katalog");press(Back97,Home);
  press(20,List);press(33,List);press(Types,Types);press(Back97,List);assert(base==6);

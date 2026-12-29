@@ -11,3 +11,7 @@ W katalogu CYD (4″) lub CYD28 (2,8″) ustaw ESP_CORE na katalog Arduino ESP32
 Wybierz lampę → Krosowanie. Przejrzyj podstawki i sekcje. Podgląd nie zmienia profilu i nie włącza zasilania. W katalogu pomiarowym wybierz konkretną sekcję, np. PCL86P, a potem Schemat. A oznacza elektrodę anody w widoku poglądowym, bez przypisania wyjścia. Kreska oznacza brak przewodu. Kilka numerów w jednym polu wymaga połączenia wszystkich tych styków z tym samym sygnałem. W przypadku EF22 i EL34 ujęto połączenie G3 z K.
 
 Numery odnoszą się do wyprowadzeń jednej podstawki. Przed przepięciem odłącz zasilanie i potwierdź brak napięć. Sprawdź numerację, tor A1/A2 i rezystor 10 kΩ przy styku G1. Bez zmian profili ATmegi RC9.6. Referencje dla nowych rysunków to pierwsze strony kart Philips na https://frank.pocnet.net/sheets/030/ w podkatalogach e/ i p/ (np. p/PCL86.pdf). Dla ECL80 i ECH81 zachowano połączenia nieczynnych siatek z K według wcześniejszych schematów projektu.
+
+### Adapter równoległy
+
+P1–P10 odpowiadają numerom styków wszystkich podstawek, w tym Magnoval B9D. Żarzenie podłącz zgodnie z konkretną kartą. Tylko jedna lampa jednocześnie. Osłoń pozostałe podstawki, również na nich występuje napięcie. Odłącz zasilanie i sprawdź brak napięć przed przepinaniem. Karty EL508 i PL508 są informacyjne. 1 i 8 to G1, styki 2 i 9 pozostają wolne. Źródła https://www.r-type.org/pdfs/el508.pdf i https://www.r-type.org/pdfs/pl508.pdf

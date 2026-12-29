@@ -19,6 +19,8 @@ static const Patch97 atlas[]={
  {"ECL80","Noval","Pentoda",{"6","-","8","9","2,3,7","4","5"},"ECL80P"},
  {"ECH81","Noval","Trioda",{"8","-","-","9","2,3,7","4","5"},"ECH81T"},
  {"ECH81","Noval","Heptoda DC",{"6","-","1","2","3,7,9","4","5"},"ECH81H"},
+ {"EL508","Magnoval","Pentoda",{"6","-","3","1,8","7","4","5"},""},
+ {"PL508","Magnoval","Pentoda",{"6","-","3","1,8","7","4","5"},""},
  {"EF22","Loctal","Pentoda",{"2","-","3","6","4,7","1","8"},""},
  {"EL34","Octal","Pentoda",{"3","-","4","5","1,8","2","7"},""},
  {"EL41","Rimlock","Pentoda",{"2","-","5","6","7","1","8"},"EL41"},
@@ -30,7 +32,7 @@ int mapFor97(int index){
  for(int i=0;i<atlasSize;i++)if(equal(atlas[i].profile,db[index].name))return i;
  return -1;
 }
-const int patchRows[]={0,2,4,6,8,10,12,14,16,17,18,19};
+const int patchRows[]={0,2,4,6,8,10,12,14,16,17,18,19,20,21};
 constexpr int patchCount=sizeof(patchRows)/sizeof(patchRows[0]);
 int other97(){
  if(patchId+1<atlasSize&&equal(atlas[patchId].name,atlas[patchId+1].name))return patchId+1;
@@ -39,7 +41,7 @@ int other97(){
 }
 void patchPaint(){
  if(page==PatchMenu){
-  head("Krosowanie");
+  head("Krosowanie");txt(218,22,fmt(1+patchBase/6,0," / 3"),1,dim);
   for(int j=0;j<6&&patchBase+j<patchCount;j++){
    const auto &p=atlas[patchRows[patchBase+j]];
    int x=12+j%2*232,y=51+j/2*67;
@@ -62,9 +64,9 @@ void patchPaint(){
   txt(x,118,ref&&j<2?(used?"A":"-"):labels[s],1,used?signalColor(s):dim,2);
   txt(x,154,p.contact[j],strlen(p.contact[j])>3?0:p.contact[j][1]?1:2,used?white:dim,2);
  }
- const char *desc=equal(p.name,"PFL200")?"17 V przekracza limit 15,5 V":equal(p.name,"PCL82")?"16 V przekracza limit 15,5 V":ref?"A = anoda sekcji. Bez pomiaru.":"G1 przez 10 kOhm przy nóżce.  -  wolne";
+ const char *desc=(equal(p.name,"PFL200")||equal(p.name,"PL508"))?"17 V przekracza limit 15,5 V":equal(p.name,"PCL82")?"16 V przekracza limit 15,5 V":equal(p.name,"EL508")?"6,3 V / 825 mA. Styki 2 i 9 wolne.":ref?"A = anoda sekcji. Bez pomiaru.":"G1 przez 10 kOhm przy nóżce.  -  wolne";
  txt(240,202,desc,0,ref?gold:dim,2);
- txt(240,232,"Przepinaj tylko bez napięcia",1,gold,2);
+ txt(240,232,"Jedna lampa! Przepinaj bez napięcia",1,gold,2);
  int nextPart=other97();
  if(nextPart<0||direct97)btn(12,257,456,53,"Wstecz",Back97);
  else foot("Wstecz",Back97,atlas[nextPart].section,73);
