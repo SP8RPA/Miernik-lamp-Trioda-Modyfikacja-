@@ -1,0 +1,51 @@
+name: Uploader USBasp
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-uploader.yml']
+permissions:
+  contents: read
+env:
+  REV: cf182d9d175aa3ab781c1ae216616c140580939b
+  GH_REPO: ${{ github.repository }}
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - name: Pobierz i sprawdź archiwum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repos/$GH_REPO/contents/downloads/Uploader_RC9_6_TC4426.zip?ref=$REV" -o test.zip
+          echo '2c18bc343bd36d6c6d5bde292b76c8ad23c62dc51ed3b0002d86b8a746c1836c  test.zip' | sha256sum -c -
+          unzip -q test.zip
+      - name: Pobierz HEX w Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call TC4426\START.cmd --check
+      - name: Pobierz HEX w Linux
+        if: runner.os == 'Linux'
+        run: bash TC4426/start.sh --check
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - name: Uaktualnij uploader
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for f in downloads/Uploader_RC9_6_TC4426.zip RC9_6.md; do
+            curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repos/$GH_REPO/contents/$f?ref=$REV" -o "$(basename "$f")"
+          done
+          echo '2c18bc343bd36d6c6d5bde292b76c8ad23c62dc51ed3b0002d86b8a746c1836c  Uploader_RC9_6_TC4426.zip' | sha256sum -c -
+          gh release upload RC9.6 Uploader_RC9_6_TC4426.zip --clobber
+          gh release edit RC9.6 --notes-file RC9_6.md
