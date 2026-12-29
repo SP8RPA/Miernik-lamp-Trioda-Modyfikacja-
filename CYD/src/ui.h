@@ -52,7 +52,7 @@ void icon(int x,int y,int i,Color c){
  if(i==4)for(int j=0;j<2;j++){rect(x+j*16,y+2,12,24,c,5);rect(x+2+j*16,y+4,8,20,panel,4);rect(x+5+j*16,y+10,2,9,c);}
  if(i==5)for(int j=0;j<3;j++){rect(x,y+4+j*9,28,2,c);rect(x+(j==1?17:5),y+1+j*9,6,8,c);}
 }
-enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,AlarmPage,Wireless=48};
+enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,AlarmPage,Wireless=48,PatchMenu=70,PatchView=71};
 enum Navigation { Back97=67, Repeat97=68 };
 struct Return97 { int page,base; };
 Return97 trail97[16];
@@ -188,8 +188,10 @@ void socketPage(){
 }
 #include "card.h"
 #include "socketmap.h"
+#include "patch97.h"
 void paint(){
  rect(0,0,480,320,bg);const Lamp &d=db[sel];bool two=doubleTube(sel);
+ if(page==PatchMenu||page==PatchView){patchPaint();return;}
  if(page==AlarmPage){alarmPage();return;}if(page==Pairs){matchPage();return;}
  if(page==Types){categories();return;}if(page==Card||page==Bounds||page==Stops){card();return;}
  if(sel>=98&&used&&(page==Result)){diodeResult();return;}
@@ -206,7 +208,7 @@ void paint(){
  Color c=i==1?green:panel;rect(x,y,224,69,c,7);icon(x+12,y+19,i,i==1?bg:i==0?gold:cyan);
  txt(x+50,y+25,names[i],1,i==1?bg:white);txt(x+50,y+48,sub[i],0,i==1?bg:dim);hit(x,y,224,69,20+i);}
  }else if(page==List){
- head("Wybierz lampę");int n=filtered();
+ head("Wybierz lampę");btn(292,1,176,42,"Krosowanie",70,cyan);int n=filtered();
  btn(12,51,110,45,len?query:"Szukaj",Search,len?gold:button,len?0:1);
  btn(128,51,154,45,category==2?"2 triody":category?types[category]:"Rodzaj",Types,category?cyan:button);
  btn(288,51,73,45,sortNames[sortMode],44,sortMode?gold:button);
@@ -226,7 +228,10 @@ void paint(){
  const char* pins=wiring[sel<98?sel-79:19+(sel-98)/2].pins;int n=0;while(pins[n])n++;
  txt(101,125,socketType(n),1);txt(101,156,"Adapter J",0,dim);
  btn(266,113,190,62,"Schemat",Bananas,cyan,2);
- }else if(d.code[0]>='A'&&d.code[0]<='I'){
+ }else if(mapFor97(sel)>=0){
+  txt(101,125,atlas[mapFor97(sel)].baseName,1);txt(101,156,"Adapter J",0,dim);
+  btn(266,113,190,62,"Schemat",72,cyan,2);
+ }else if(d.code[0]>='A' &&d.code[0]<='I'){
   txt(101,128,"Podstawka",1);txt(101,157,"Widok z góry",0,dim);socketMap(d.code[0]);
  }else{txt(103,125,"Adapter J",1);txt(103,156,"Wymaga osobnego adaptera",0,dim);}
  txt(240,211,faultText(),1,allowed()?green:gold,2);
@@ -301,6 +306,16 @@ void paint(){
  foot("Menu",Home,"Wstecz",Back97);}
 }
 void dispatch97(int key){
+ if(key>=70&&key<=85){
+  if(page==List&&key==70){patchBase=0;direct97=false;page=PatchMenu;}
+  else if(page==Ready&&key==72&&mapFor97(sel)>=0){patchId=mapFor97(sel);direct97=true;page=PatchView;}
+  else if(page==PatchMenu){
+   if(key==74&&patchBase>=6)patchBase-=6;
+   if(key==75&&patchBase+6<patchCount)patchBase+=6;
+   if(key>=80&&patchBase+key-80<patchCount){patchId=patchRows[patchBase+key-80];page=PatchView;}
+  }else if(page==PatchView&&!direct97&&key==73&&other97()>=0)patchId=other97();
+  return;
+ }
  if(key==Repeat97){
   if(page==Result && used && sampleId>=0 && sampleId<used && hist[sampleId]==sel)
    page=Confirm; // always show a separate START, never energize on this tap

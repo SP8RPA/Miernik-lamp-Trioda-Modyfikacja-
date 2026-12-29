@@ -36,7 +36,37 @@ void press(int key,int expected){
 int main(){
  using namespace UI;
  online=true;link.driver=26;link.ready=true;link.state=IDLE;
- press(20,List);show("katalog");press(Back97,Home);
+ press(20,List);press(70,PatchMenu);show("atlas");
+ for(const auto &m:atlas){
+  for(int i=79;i<98;i++)if(equal(m.profile,db[i].name)){
+   int codes[]={2,7,3,1,6,4,5};
+   for(int j=0;j<7;j++){
+    char out[20]={};int l=0;
+    for(int q=0;wiring[i-79].pins[q];q++)if(wiring[i-79].pins[q]=='0'+codes[j]){
+     if(l)out[l++]=',';
+     out[l++]='1'+q;
+    }
+    assert(equal(l?out:"-",m.contact[j]));
+   }
+  }
+ }
+ int checked=0;
+ for(int pg=0;pg<2;pg++){
+  for(int j=0;j<6;j++){
+   press(80+j,PatchView);checked++;
+   if(!patchId)show("tri");
+   if(other97()>=0){int initial=patchId;press(73,PatchView);++checked;
+    if(patchId==1)show("pent97");
+    if(patchId==5){show("dec");assert(equal(atlas[5].contact[1],"10"));}
+    press(73,PatchView);assert(patchId==initial);
+   }
+   press(Back97,PatchMenu);assert(sel==4&&!starts);
+  }
+  if(pg==0)press(75,PatchMenu);
+ }
+ assert(checked==20);press(74,PatchMenu);press(Back97,List);
+ for(int i=36;i<=41;i++){go(100+i);press(72,PatchView);assert(equal(atlas[patchId].profile,db[i].name));press(Back97,Ready);press(Back97,List);}
+ sel=4;show("katalog");press(Back97,Home);
  press(20,List);press(33,List);press(Types,Types);press(Back97,List);assert(base==6);
  press(Search,Search);press(300+'A',Search);assert(len==1);press(Back97,List);assert(!len&&base==6);
  int id=ids[6];press(100+id,Ready);press(45,Card);press(Bounds,Bounds);press(47,Stops);
