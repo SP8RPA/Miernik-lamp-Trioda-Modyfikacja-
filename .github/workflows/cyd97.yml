@@ -1,0 +1,40 @@
+name: RC9.7 CYD
+on:
+  push:
+    branches: [rc9.7]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash test97.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Arduino ESP32 2.0.17
+        working-directory: /tmp
+        run: |
+          python -m pip install esptool==4.8.1
+          curl -fsSL --retry 3 https://github.com/espressif/arduino-esp32/releases/download/2.0.17/esp32-2.0.17.zip -o core.zip
+          unzip -q core.zip
+          curl -fsSL --retry 3 https://github.com/espressif/crosstool-NG/releases/download/esp-2021r2-patch5/xtensa-esp32-elf-gcc8_4_0-esp-2021r2-patch5-linux-amd64.tar.gz -o compiler.tar.gz
+          tar xzf compiler.tar.gz
+      - name: Build CYD 4 and 2.8
+        run: |
+          mkdir output
+          for d in CYD CYD28; do
+            (cd "$d" && python3 build9.py && python3 full97.py)
+            cp "$d"/RC9_7_*.bin output/
+          done
+          cd output
+          test "$(ls *.bin | wc -l)" = 4
+          sha256sum *.bin | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC9_7_CYD
+          path: output/

@@ -3,7 +3,7 @@ function script(name){return fs.readFileSync('CYD/src/'+name+'.h','utf8').split(
 const ids={},document={getElementById(id){return ids[id]||(ids[id]={value:'',setAttribute(){},querySelector(){return {outerHTML:'<table></table>'}}})}};
 const data=JSON.parse(fs.readFileSync('CYD/build/live.json'));
 let content,header={},printed=false;
-const context=vm.createContext({document,location:{pathname:'/'},window:{print(){printed=true}},localStorage:{getItem(){return content},setItem(k,v){content=v}},console,assert,data,XMLHttpRequest:class{open(){} setRequestHeader(k,v){header[k]=v}upload={};send(){}},fetch:async(url)=>url.endsWith('latest')?{ok:true,json:async()=>({tag_name:'RC9.7',assets:[{name:'RC9_7_CYD40_APP.bin',size:400000,digest:'sha256:'+'1'.repeat(64)}]})}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(400000)}});
+const context=vm.createContext({document,location:{pathname:'/'},window:{print(){printed=true}},localStorage:{getItem(){return content},setItem(k,v){content=v}},console,assert,data,XMLHttpRequest:class{open(){} setRequestHeader(k,v){header[k]=v}upload={};send(){}},fetch:async(url)=>url.endsWith('latest')?{ok:true,json:async()=>({tag_name:'RC9.8',assets:[{name:'RC9_8_CYD40_APP.bin',size:400000,digest:'sha256:'+'1'.repeat(64)}]})}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(400000)}});
 document.querySelectorAll=()=>[];document.getElementById('config').remove=()=>{};
 document.getElementById('size').value='2';document.getElementById('tol').value='5';
 vm.runInContext(script('dashboard').split('setInterval(')[0],context);

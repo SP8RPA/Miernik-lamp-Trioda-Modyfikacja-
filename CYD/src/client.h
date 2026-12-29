@@ -19,7 +19,7 @@ void lost(){
  if(ackView==8||ackView==9)ackView=10;else ackView=0;
  ackRequested=false;good=0;online=false;dirty=true;
  if(page==Run){pending=false;page=Cancel;sendCmd(HALT);}
- if(page==Confirm)page=Ready;
+ if(page==Confirm){page=Ready;depth97=0;}
 }
 void packet(const Status &in){
  if(!validBoard(in.driver)||in.state>3||in.part>1)return;

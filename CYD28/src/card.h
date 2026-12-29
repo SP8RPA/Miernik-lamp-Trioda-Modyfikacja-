@@ -7,7 +7,7 @@ void categories(){
   txt(x+11,y+20,types[k],1,k==category?bg:white);
   txt(x+212,y+20,fmt(n),1,k==category?bg:cyan,1);hit(x,y,224,40,50+k);
  }
- btn(12,271,456,43,"Wróć do listy",List);
+ btn(12,271,456,43,"Wstecz",Back97);
 }
 const char* val(int x,int dec,const char*unit){return x?fmt(x,dec,unit):"--";}
 void card(){
@@ -46,7 +46,7 @@ void card(){
   txt(240,222,"Pierwszy przekroczony próg przerywa pomiar",0,gold,2);
   txt(240,245,"Pozostałe zabezpieczenia opisano w instrukcji",0,dim,2);
  }
- btn(12,262,123,49,"Wróć",Ready);
+ btn(12,262,123,49,"Wstecz",Back97);
  btn(141,262,153,49,page==Card?"Granice":"Parametry",page==Card?Bounds:Card,cyan);
  btn(300,262,168,49,page==Stops?"Granice":"Progi STOP",page==Stops?Bounds:47);
 }

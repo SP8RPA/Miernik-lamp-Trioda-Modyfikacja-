@@ -42,7 +42,7 @@ void alarmPage(){
  metric(12,158,"Prąd żarzenia",fmt(v.ih*10,0," mA"));metric(166,158,"Ia",fmt(v.ia,2," mA"));metric(320,158,"LM35",fmt(v.temp,0," °C"));
  txt(240,237,alarmAt?fmt(alarmAt,0," alarmów wstecz"):"Ostatni alarm",0,dim,2);
  }
- foot("Ustawienia",Settings,alarmAt+1<alarmCount?"Starszy":"Najnowszy",66);
+ foot("Wstecz",Back97,alarmAt+1<alarmCount?"Starszy":"Najnowszy",66);
 }
 int tol=5,howMany=2,anchor=0;
 int diff96(int a,int b){return a+b?(20000*(a>b?a-b:b-a)+a+b-1)/(a+b):20000;}

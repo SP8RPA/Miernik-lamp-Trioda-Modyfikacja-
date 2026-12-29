@@ -5,7 +5,7 @@ void diodeSocket(int n,const char*pins){
   txt(240,149,"H1 i H2 z AVT / 6,3 V",1,gold,2);
   txt(240,187,"G1 i G2 pozostają wolne",1,white,2);
   txt(240,226,"Tylko porównanie przy małym prądzie",0,dim,2);
-  foot("Gniazda",Bananas,"Wróć",Ready);return;
+  foot("Gniazda",Bananas,"Wstecz",Back97);return;
  }
  {
   for(int j=0;j<n;j++){auto o=pos[n-7][j];int k=pins[j]=='-'?0:pins[j]-'0';
@@ -16,7 +16,7 @@ void diodeSocket(int n,const char*pins){
   txt(227,118,"A1 przez 10 kOhm",1);txt(227,151,"A2 przez 10 kOhm",1);
   txt(227,192,"Żarzenie z AVT",1,gold);txt(227,223,"G1 i G2 wolne",0,dim);
  }
- foot("Gniazda",Bananas,"Nastawy",Point);
+ btn(12,259,118,51,"Wstecz",Back97);btn(137,259,174,51,"Gniazda",Bananas);btn(318,259,150,51,"Nastawy",Point);
 }
 void diodeResult(){
  head(db[sel].name);txt(150,22,"Test DC",1,cyan);
@@ -32,5 +32,5 @@ void diodeResult(){
  txt(240,193,!a||!b?"Sprawdź przewodzenie i adapter":"Różnica prądu anod",1,white,2);
  txt(240,220,delta(a,b),1,cyan,2);
  txt(240,242,"Test porównawczy przy małym prądzie",0,gold,2);
- foot("Menu",Home,"Historia",History);
+ resultFooter97(true);
 }
