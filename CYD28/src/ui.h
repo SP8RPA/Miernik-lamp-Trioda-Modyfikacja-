@@ -93,6 +93,7 @@ void bar(int x,int y,int w,int value,Color c){rect(x,y,w,12,button);rect(x,y,w*(
 void metric(int x,int y,const char*k,const char*v){rect(x,y,147,62,panel,6);txt(x+9,y+15,k,0,dim);txt(x+9,y+41,v,2);}
 
 struct ResultPair{Values value[2];};
+bool legacy84(int id,const ResultPair &p){return id==25&&p.value[1].k!=0x970A;}
 ResultPair record[20];int sampleId=0;
 int amps(int i,int slot){return record[slot].value[i-sel].ia;}
 int slope(int i,int slot){return record[slot].value[i-sel].s;}
@@ -101,10 +102,11 @@ int gm(int i){return slope(i,sampleId);}
 #include "selection96.h"
 const char *faultText(){
  if(!online)return "Brak łączności z ATmegą";
+ if(sel==25&&link.live.s!=0x970A&&!link.fault)return "Wgraj RC9.7a na ATmega32";
  if(link.fault)return reason96(link.fault,diag95()?link.second.s:0);
  return link.ready?"Sprawdź podstawkę i lampę":"Sprawdź napięcia i LM35";
 }
-bool allowed(){return online&&validBoard(link.driver)&&link.ready&&!link.fault&&
+bool allowed(){return (sel!=25||link.live.s==0x970A)&&online&&validBoard(link.driver)&&link.ready&&!link.fault&&
  (link.state==IDLE||link.state==COMPLETE);}
 int pct(int x,int y){return y?(100*x+y/2)/y:-1;}
 const char*ratio(int n){return n<0?"--":fmt(n,0,"%");}
@@ -197,7 +199,7 @@ void paint(){
  if(sel>=98&&used&&(page==Result)){diodeResult();return;}
  if((page==Socket||page==Point||page==Bananas)&&sel>=79){socketPage();return;}
  if(page==Home){
- txt(12,22,"AVT5229 RC9.7",2);
+ txt(12,22,"AVT5229 RC9.7a",2);
  bool ip=wifiInfo[0]>='0'&&wifiInfo[0]<='9';
  if(ip)txt(455-width(wifiInfo,1),22,"IP",0,dim,1);
  txt(465,22,wifiInfo,1,ip?green:dim,1);
@@ -260,7 +262,7 @@ void paint(){
  head(triodeRadio(sel)?"Wynik triody":"Wyniki");
  if(!used){txt(240,110,"Nie masz jeszcze wyników",1,white,2);foot("Menu",Home,"Wybierz lampę",List);}
  else {
- int i=sel+which;const auto &u=db[i];bool uncertain=sel==31||sel==74;int a=uncertain?-1:pct(ia(i),10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),u.s),m=a<s?a:s;
+ int i=sel+which;bool old84=legacy84(sel,record[sampleId]);const auto &u=db[i];bool uncertain=sel==31||sel==74;int a=uncertain?-1:pct(ia(i),old84?4800:10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),old84?113:u.s),m=a<s?a:s;
  txt(13,69,d.name,2);txt(468,69,sel>=79?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||sel>=79?gold:green,1);
  for(int j=0;j<2;j++){int y=103+j*33;txt(13,y,j?"S":"Ia",1,cyan);txt(51,y,j?gm(i)>=999?"--":fmt(gm(i),1," mA/V"):fmt(ia(i),2," mA"));int val=j?s:a;bar(175,y-6,218,val<0?0:val,j?cyan:green);txt(467,y,ratio(val),1,white,1);}
  bool same=two&&d.s==db[sel+1].s&&d.ia==db[sel+1].ia&&d.g==db[sel+1].g;
@@ -269,7 +271,7 @@ void paint(){
  bool asym=(ia(sel)+ia(sel+1)&&diff96(ia(sel),ia(sel+1))>2000)||(d.s&&gm(sel)<999&&gm(sel+1)<999&&gm(sel)+gm(sel+1)&&diff96(gm(sel),gm(sel+1))>2000);
  txt(240,242,asym?"Duża asymetria / powtórz pomiar":"Ocena orientacyjna",0,asym?gold:dim,2);}
  else txt(240,230,"Różne parametry sekcji",1,dim,2);
- } else txt(240,198,sel>=79?note(sel):"Jedna sekcja - bez porównania",1,dim,2);
+ } else txt(240,198,sel==25?(old84?"Archiwum 48 mA / powtórka 36 mA":"EL84   36 mA   /   G1 -8,4 V"):sel>=79?note(sel):"Jedna sekcja - bez porównania",1,dim,2);
  resultFooter97(false);
  }}
  else if(page==History){head("Historia pomiarów");
@@ -282,7 +284,7 @@ void paint(){
  btn(12,175,220,60,"Wi-Fi i OTA",48,button);btn(240,175,228,60,"Alarmy",65,button);
  foot("Menu",Home,"Diagnostyka",More);}
  else if(page==More){
- head("Diagnostyka RC9.7");
+ head("Diagnostyka RC9.7a");
  bool snap=online&&diag95()&&link.state==TRIPPED;
  txt(240,snap?55:65,ackView?ackMsg():faultText(),snap?0:1,ackView==1?green:gold,2);
  if(snap){
@@ -396,7 +398,7 @@ bool tap(int x,int y){for(int i=0;i<count;i++){Area a=areas[i];if(x>=a.x&&x<a.x+
 void savePair(){
  depth97=0;
  for(int j=19;j>0;--j){numbers[j]=numbers[j-1];hist[j]=hist[j-1];record[j]=record[j-1];}
- hist[0]=sel;record[0].value[0]=link.first;record[0].value[1]=link.second;
+ hist[0]=sel;record[0].value[0]=link.first;record[0].value[1]=link.second;if(sel==25)record[0].value[1].k=0x970A;
  if(used<20)used++;
  sampleId=0;which=doubleTube(sel)?1:0;active=1;page=Result;
 }

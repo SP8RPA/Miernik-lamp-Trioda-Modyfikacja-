@@ -84,11 +84,11 @@ struct Json{
   add("]");
   add(",\"rev\":%lu,\"history\":[",(unsigned long)r.rev);
   for(int j=0;j<r.count;j++){
-   int id=r.ids[j];bool two=UI::doubleTube(id);
-   add("%s{\"num\":%lu,\"name\":\"%s\",\"id\":%d,\"sections\":[",j?",":"",(unsigned long)r.nums[j],::db[id].name,id);
+   int id=r.ids[j];bool old84=UI::legacy84(id,r.pairs[j]);bool two=UI::doubleTube(id);
+   add("%s{\"num\":%lu,\"name\":\"%s\",\"id\":%d,\"sections\":[",j?",":"",(unsigned long)r.nums[j],old84?"EL84 48mA" : ::db[id].name,old84?-25:id);
    for(int k=0;k<=int(two);k++){
     const auto &d=::db[id+k];
-    add("%s{\"code\":\"%s\",\"ia\":%d,\"s\":%d,\"v\":",k?",":"",d.code,d.ia,d.s);
+    add("%s{\"code\":\"%s\",\"ia\":%d,\"s\":%d,\"v\":",k?",":"",d.code,old84?480:d.ia,old84?113:d.s);
     values(r.pairs[j].value[k]);add("}");
    }
    add("]}");

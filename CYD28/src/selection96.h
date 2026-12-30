@@ -59,7 +59,7 @@ struct Fit{int ids[4],ia,s;};
 Fit best;
 int peak(int a,int b){return a>b?a:b;}
 bool compare96(Fit&g,int j,int k){
- int id=hist[j];if(id!=hist[k]||id>=98)return false;
+ int id=hist[j];if(id!=hist[k]||id>=98||legacy84(id,record[j])!=legacy84(id,record[k]))return false;
  for(int h=0;h<=int(doubleTube(id));h++){
   auto &a=record[j].value[h],&b=record[k].value[h];
   if(!a.ia||!b.ia||!a.s||!b.s||a.s>=999||b.s>=999||!a.a||!b.a)return false;

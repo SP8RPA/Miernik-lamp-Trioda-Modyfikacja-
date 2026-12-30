@@ -6,6 +6,7 @@
 #include "../AVR/protect97.h"
 int main(void){
  guard=guards[25];
+ assert(!check97(250,3600,250,410,&guard).kind);assert(!check97(250,4320,250,492,&guard).kind);
  assert(guard.ca==7730&&guard.cg==960&&guard.cp==1200&&guard.cpg==200&&guard.ik==6500);
  assert(!check97(250,4800,250,550,&guard).kind);
  Event97 e=check97(250,4810,250,550,&guard);

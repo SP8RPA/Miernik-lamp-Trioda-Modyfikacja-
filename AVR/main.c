@@ -147,7 +147,7 @@ static void request(Request q){
    return;
   }
   if(q.op==HELLO){lease=800;return;}
-  if(q.op!=BEGIN_TEST||q.id<2||q.id>=FLAMP||!q.job||q.job==job||phase==TRIPPED||!lease||!ready())return;
+  if(q.op!=(q.id==27?6:BEGIN_TEST)||q.id<2||q.id>=FLAMP||!q.job||q.job==job||phase==TRIPPED||!lease||!ready())return;
   load(q.id);
   if(lamptem.nazwa[7]=='2'&&pgm_read_byte(&lamprom[q.id-1].nazwa[7])=='1'&&
     !memcmp_P((void*)lamptem.nazwa,&lamprom[q.id-1],7))return;
@@ -164,7 +164,7 @@ static void transmit(void){
   x.temp=((uint32_t)mrezadc*509)>>16;x.ready=ready()&&phase!=TRIPPED&&phase!=RUNNING;
   x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?(typ>=100?DSEC:HOT):0);x.total=total;
   x.live=(Values){uh,ih,ug1,ua,ia,ug2,ig2,0,0,0};
-  x.live.k=0x9600U; /* telemetry version, not a result */
+  x.live.s=0x970A; x.live.k=0x9600U; /* telemetry version, not a result */
   if(phase==RUNNING){uint16_t dwell=typ>=100?DSEC:HOT; x.live.r=start>dwell?start-dwell:0;}
   if(!mask&&(phase==TRIPPED||phase==IDLE)){
    if(phase==TRIPPED)x.first=detail97;

@@ -3,12 +3,12 @@ static const char portal[] PROGMEM=R"PAGE(<!doctype html><html lang="pl"><meta c
 <title>Miernik lamp PRO · SP8RPA</title>
 <style>
 *{box-sizing:border-box}body{background:#071420;color:#eff8ff;font:16px/1.45 system-ui;margin:28px auto;padding:0 16px;max-width:580px}small{color:#55dfdb;font-weight:bold;letter-spacing:2px}h1{font-size:28px;margin:6px 0 16px}section{border:1px solid #264559;border-radius:15px;background:#102537;padding:18px;margin:14px 0}h2{font-size:20px;margin:0 0 6px}p{overflow-wrap:anywhere}p,label{color:#bfd2e3}input,button{width:100%;margin:6px 0 10px;padding:12px;border-radius:8px;font-size:16px;border:1px solid #34546b;color:white;background:#071420}button{background:#57e4c4;color:#082126;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}#msg{color:#ffca72;position:sticky;top:0;background:#071420;padding:8px 0;overflow-wrap:any}summary{cursor:pointer;font-weight:bold}
-</style><small>SP8RPA &nbsp; / &nbsp; RC9.7</small><h1>Miernik lamp PRO</h1>
+</style><small>SP8RPA &nbsp; / &nbsp; RC9.7a</small><h1>Miernik lamp PRO</h1>
 <label>Kod z ekranu CYD<input id="pin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 cyfr"></label>
 <div id="msg" role="status">Tryb serwisowy. Pomiar wyłączony.</div>
 <section><h2>Aktualizacja panelu</h2>Wybierz plik APP.bin dla CYD 2,8″. Po przesłaniu sprawdź sumę SHA-256 i zatwierdź na panelu.
 <input type="file" id="file" accept=".bin"><button id="flash">Prześlij do CYD</button></section>
-<section id="github"><h2>GitHub · CYD28</h2><p id="release">RC9.7 · Sprawdź aktualizację przez przeglądarkę z dostępem do internetu.</p><button id="check">Sprawdź wersję</button><button id="get" hidden>Pobierz i prześlij</button></section>
+<section id="github"><h2>GitHub · CYD28</h2><p id="release">RC9.7a · Sprawdź aktualizację przez przeglądarkę z dostępem do internetu.</p><button id="check">Sprawdź wersję</button><button id="get" hidden>Pobierz i prześlij</button></section>
 <section id="config"><details><summary>Połącz z domowym Wi-Fi</summary><p>Sieć 2,4 GHz. Po wysłaniu danych połącz telefon z domową siecią i otwórz nowy adres z ekranu CYD.</p>
 <label>Nazwa sieci (SSID)<input id="ssid" autocomplete="off"></label>
 <label>Hasło sieci<input type="password" id="pass" autocomplete="new-password"></label>

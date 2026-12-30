@@ -26,7 +26,7 @@ input,select{max-width:100%;background:#07131f;color:#fff;padding:9px;border:1px
 <section><div class="row"><input id="filter" type="search" placeholder="Lampa, numer lub opis"><select id="size"><option value="2">Pary</option><option value="4">Kwartety</option></select><label>Tolerancja <input id="tol" type="number" min="1" max="25" value="5"> %</label></div>
 <div id="match"></div><small>Najmniejsze różnice Ia i S wśród widocznych prób. Każda próba tylko raz. Opisy są lokalne dla tej przeglądarki.</small></section>
 <details><summary>Dziennik alarmów</summary><div id="alarms"></div></details><p class="muted" id="note">Ostatnie 20 wyników zapisanych w panelu</p><div id="list"></div>
-<section><h2>Porównaj dwie próby</h2><p class="muted">Wybierz dwa wyniki tego samego typu lampy.</p><div class="row"><select id="left"></select><select id="right"></select></div><div class="table" id="cmp"></div></section><footer><span>SP8RPA · AVT5229 · RC9.7</span><span id="stamp">Tylko podgląd</span></footer></main><article id="paper"></article>
+<section><h2>Porównaj dwie próby</h2><p class="muted">Wybierz dwa wyniki tego samego typu lampy.</p><div class="row"><select id="left"></select><select id="right"></select></div><div class="table" id="cmp"></div></section><footer><span>SP8RPA · AVT5229 · RC9.7a</span><span id="stamp">Tylko podgląd</span></footer></main><article id="paper"></article>
 <script>
 const $=s=>document.getElementById(s),set=(s,v)=>$(s).textContent=v;
 const names=['Żarzenie','Prąd żarzenia','Siatka G1','Anoda','Prąd anody','Siatka G2','Prąd G2','Nachylenie S','Opór R','Wzmocnienie K'];
@@ -96,7 +96,7 @@ function report96(i,label){
  r.innerHTML='<h2>'+esc(h.name)+' · #'+h.num+'</h2><p>'+esc(m.maker||'')+' '+esc(m.sn||'')+'</p>'+
  h.sections.map((s,k)=>'<p>'+(k+1)+'. '+grade(h,s)+'</p>').join('')+
  (label?'':bars96(h)+$('rec'+i).querySelector('.table').outerHTML+'<p>'+esc(m.note||'')+'</p><p>Ocena orientacyjna w podanym punkcie pracy.</p>')+
- '<small>SP8RPA · RC9.7 · wydruk '+new Date().toLocaleDateString('pl-PL')+'</small>';
+ '<small>SP8RPA · RC9.7a · wydruk '+new Date().toLocaleDateString('pl-PL')+'</small>';
  window.print()
 }
 function tools96(h,i){

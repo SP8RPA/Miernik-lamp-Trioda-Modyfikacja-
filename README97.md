@@ -15,3 +15,8 @@ Numery odnoszą się do wyprowadzeń jednej podstawki. Przed przepięciem odłą
 ### Adapter równoległy
 
 P1–P10 odpowiadają numerom styków wszystkich podstawek, w tym Magnoval B9D. Żarzenie podłącz zgodnie z konkretną kartą. Tylko jedna lampa jednocześnie. Osłoń pozostałe podstawki, również na nich występuje napięcie. Odłącz zasilanie i sprawdź brak napięć przed przepinaniem. Karty EL508 i PL508 są informacyjne. 1 i 8 to G1, styki 2 i 9 pozostają wolne. Źródła https://www.r-type.org/pdfs/el508.pdf i https://www.r-type.org/pdfs/pl508.pdf
+
+## RC9.7a • EL84
+Punkt odniesienia Philips EL84, styczeń 1969, strona 3, pierwsza tabela, bez sygnału.
+https://www.drtube.com/datasheets/el84-philips1969.pdf#page=3
+Ua i Ug2 250 V, Ug1 −8,4 V, Ia 36 mA, Ig2 4,1 mA, S 10 mA/V. Nominalnie 9 W przy limicie 12 W. Zabezpieczenia bez zmian. Wgraj obie części. Start EL84 wymaga zgodnej wersji ATmegi i panelu. Nowy pomiar ma oznaczenie w niewykorzystanym drugim wyniku. Historyczne wyniki 48 mA zachowują poprzednie odniesienie. Ocena orientacyjna, wymaga weryfikacji na urządzeniu.
