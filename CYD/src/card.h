@@ -2,7 +2,7 @@ void categories(){
  head("Rodzaj lampy");
  for(int k=0;k<10;k++){
   int x=12+k%2*232,y=49+k/2*44,n=0;
-  for(int j=0;j<108;j++){if(member(j,k))n++;if(doubleTube(j))j++;}
+  for(int j=0;j<lampCount;j++){if(member(j,k))n++;if(doubleTube(j))j++;}
   rect(x,y,224,40,k==category?cyan:panel,6);
   txt(x+11,y+20,types[k],1,k==category?bg:white);
   txt(x+212,y+20,fmt(n),1,k==category?bg:cyan,1);hit(x,y,224,40,50+k);
@@ -11,7 +11,7 @@ void categories(){
 }
 const char* val(int x,int dec,const char*unit){return x?fmt(x,dec,unit):"--";}
 void card(){
- bool ez=sel>=98;int i=sel+(doubleTube(sel)?cardPart:0);
+ bool ez=rectifier97(sel);int i=sel+(doubleTube(sel)?cardPart:0);
  auto &d=db[i];auto &m=meta[i];head(d.name);
  txt(145,22,m.alias[0]?m.alias:shortType[m.group],1,cyan);
  if(doubleTube(sel))btn(327,50,141,42,cardPart?"Anoda 2 / 2":"Anoda 1 / 2",46,button);
@@ -22,10 +22,10 @@ void card(){
  };
  if(page==Card){
   row(0,"Żarzenie",d.h?fmt(d.h,1," V"):fmt(d.ih*10,0," mA"),"Grzanie",fmt((d.code[2]-48)*60,0," s"));
-  row(1,ez?"Zasilacz":"Ua",fmt(d.a,0," V"),ez?"Szeregowo":"Ia ref.",ez?"10 kOhm":fmt(d.ia,1," mA"));
+  row(1,ez?"Zasilacz":"Ua",fmt(d.a,0," V"),ez?"Szeregowo":model97(i)?"Ia szac.":"Ia ref.",ez?"10 kOhm":fmt(d.ia,1," mA"));
   row(2,"G1 (-V)",val(d.g,1," V"),"G2",val(d.g2,0," V"));
-  row(3,"Ig2 ref.",val(d.i2,2," mA"),"S ref.",d.s>=999?"--":val(d.s,1," mA/V"));
-  txt(240,245,sel==74?"Inny punkt niż w źródle. G1 -20 V":sel==31?"G1 -15 V. Karta JJ podaje -13,5 V.":ez?"Test DC / po jednym rezystorze na anodę":i>=79?"Punkt z RC6 / wartości orientacyjne":"Punkt z RC7 / sprawdź odmianę",0,dim,2);
+  row(3,model97(i)?"Ig2 szac.":"Ig2 ref.",val(d.i2,2," mA"),model97(i)?"S szac.":"S ref.",d.s>=999?"--":val(d.s,1," mA/V"));
+  txt(240,245,model97(i)?"Model / Ia, Ig2 i S szacowane / bez oceny":i==35?"G1 z Rk 230 Ohm / bez oceny S":i>=108?"Sprawdź oznaczenie i podstawkę":revised97(i)?"RC9.7b / obniżony punkt pomiarowy":ez?"Test DC / po jednym rezystorze na anodę":i>=79?"Punkt z RC6 / wartości orientacyjne":"Punkt z RC7 / sprawdź odmianę",0,dim,2);
  }else if(page==Bounds){
   if(ez){
    txt(240,123,"Test przewodzenia DC",2,white,2);
@@ -34,7 +34,7 @@ void card(){
   }else{
    row(0,"Ua",val(m.ma,0," V"),"Pa",val(m.pa,2," W"));
    row(1,"Ug2",val(m.mg,0," V"),"Pg2",val(m.pg,2," W"));
-   row(2,"Ik",val(m.ik,1," mA"),"Pa ref.",fmt((d.a*d.ia+50)/100,2," W"));
+   row(2,"Ik",val(m.ik,1," mA"),model97(i)?"Pa szac.":"Pa ref.",fmt((d.a*d.ia+50)/100,2," W"));
    txt(240,219,"Dla wersji ze źródła / sprawdź odmianę",0,gold,2);
   }
   txt(114,245,"Źródło",0,dim);txt(360,245,m.source,1,cyan,1);

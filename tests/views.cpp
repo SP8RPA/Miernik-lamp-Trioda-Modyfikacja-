@@ -13,7 +13,7 @@ void shot(const char *tag=nullptr){
 }
 int main(){
  using namespace UI;
- go(20);assert(filtered()==74);shot("list");
+ go(20);assert(filtered()==77);shot("list");
  assert(tap(163,65)&&page==Types);shot("types");
  for(int cat=0;cat<=9;cat++){
   for(int sort=0;sort<3;sort++){
@@ -31,11 +31,11 @@ int main(){
     assert(tap(377,282)&&page==Stops);shot(k==25?"stops":nullptr);
     if(doubleTube(k)){assert(tap(400,73)&&cardPart);shot();go(Card);shot(k==62?"second":nullptr);}
     go(Ready);shot();assert(!allowed());
-    if(k>=79){assert(tap(350,140)&&page==Bananas);shot();assert(tap(207,281)&&page==Socket);shot();assert(tap(360,285)&&page==Point);shot();}
+    if(adapter97(k)){assert(tap(350,140)&&page==Bananas);shot();assert(tap(207,281)&&page==Socket);shot();assert(tap(360,285)&&page==Point);shot();}
    }
   }
  }
  pick(0);sortMode=0;for(char c:"12AX7")if(c)go(300+c);assert(filtered()==1&&ids[0]==4);shot("search");
  pick(0);go(220+106);go(30);assert(filtered()==1&&ids[0]==106);
- puts("PASS 74 profiles / 108 sections / 3 sort modes / 10 categories / 24 diagrams / offline / favorites / 12AX7");
+ puts("PASS 77 profiles / 113 sections / 3 sort modes / 10 categories / 24 diagrams / offline / favorites / 12AX7");
 }

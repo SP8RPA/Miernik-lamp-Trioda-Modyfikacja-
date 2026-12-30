@@ -32,6 +32,6 @@ int main(){
  assert(alarmCount==6&&alarms[0].reason==8);
  go(65);output96("build/alarms.raw");
  link.fault=0;link.state=IDLE;go(400);record[0].value[1].s=5;output96("build/result.raw");
- sel=25;link.ready=1;assert(!allowed());link.live.s=0x970A;assert(allowed());assert(db[25].g==84&&db[25].ia==360&&db[25].s==100);link.second.k=0;savePair();assert(!legacy84(25,record[0]));assert(legacy84(25,record[1]));
+ sel=25;link.ready=1;assert(!allowed());link.live.s=0x970A;assert(!allowed());link.live.s=0x970B;assert(allowed());assert(db[25].g==84&&db[25].ia==360&&db[25].s==100);link.second.k=0;savePair();assert(!legacy84(25,record[0]));assert(legacy84(25,record[1]));
  puts("PASS RC96 selection, mismatch, missing data, alarms and touch");
 }

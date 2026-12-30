@@ -50,8 +50,10 @@ static uint8_t ready(void){
  return quiet>=1500 && !err && sample_age<200 && meas_age<100 &&
  mrezadc>=640 && mrezadc<LOTEMP && uh<=5 && ua<=10 && ug2<=10 && ug1>=200;
 }
+static inline uint8_t isEZ(uint8_t id){return id>=100 && id<110;}
+_Static_assert(sizeof guards / sizeof guards[0] == FLAMP-2,"guard count");
 static void load(uint8_t id){
- if(id<100)memcpy_P(&guard,guards+id-2,sizeof guard);
+ if(!isEZ(id))memcpy_P(&guard,guards+id-2,sizeof guard);
  typ=id;memcpy_P((void*)&lamptem,&lamprom[id],sizeof(katalog));
  ug1ref=liczug1(lamptem.ug1def);zersrk();frozen=0;
 }
@@ -63,7 +65,7 @@ static uint8_t canPair(uint8_t id){
 }
 #include "diode.h"
 static void step(void){
- if(typ>=100){diodeStep();return;}
+ if(isEZ(typ)){diodeStep();return;}
  if(start==FUH+2){
   if(!frozen||!heater_ok()||(unsigned)abs((int)ualcd-(int)lamptem.uadef)>3+lamptem.uadef/10||(unsigned)abs((int)ug2lcd-(int)lamptem.ug2def)>3+lamptem.ug2def/10||ua>10||ug2>10){limit95(5);return;}
   outcome[half]=(Values){uhlcd,ihlcd,ug1lcd,ualcd,ialcd*(rangelcd?10U:1U),ug2lcd,ig2lcd,slcd,rlcd,klcd};
@@ -88,11 +90,11 @@ ISR(TIMER2_COMP_vect){
  if(meas_age>=100||sample_age>=200||mrezadc<640){cut(TEMP_OR_ADC);return;}
  if(uh>155||(lamptem.uhdef&&uh>lamptem.uhdef+8U)||ua>lamptem.uadef+25||
     ug2>lamptem.ug2def+15){limit95(uh>155||(lamptem.uhdef&&uh>lamptem.uhdef+8U)?6:ua>lamptem.uadef+25?7:8);return;}
- if(typ>=100){
+ if(isEZ(typ)){
   if(ua>110||ug2>5||range||ia>1150){limit95(9);return;}
   if(uaset&&!dHeat()){cut(BIAS_ERR);return;}
  }
- if(typ<100 && uaset){
+ if(!isEZ(typ) && uaset){
   if(ua>guard.ma||ug2>guard.mg){limit95(ua>guard.ma?7:8);return;}
   if(age97>=100){cut(TEMP_OR_ADC);return;}
   if(confirm97(&filter97,done97,event97.kind)){
@@ -101,7 +103,7 @@ ISR(TIMER2_COMP_vect){
     return;
   }
  }else confirm97(&filter97,done97,0);
- if(typ<100 && uaset){if(ug1+10<lamptem.ug1def){cut(BIAS_ERR);return;}if(!heater_ok()){limit95(!ih?11:12);return;}}
+ if(!isEZ(typ) && uaset){if(ug1+10<lamptem.ug1def){cut(BIAS_ERR);return;}if(!heater_ok()){limit95(!ih?11:12);return;}}
  if(++dziel==MRUG){dziel=0;step();}
 }
 ISR(USART_RXC_vect){
@@ -147,13 +149,13 @@ static void request(Request q){
    return;
   }
   if(q.op==HELLO){lease=800;return;}
-  if(q.op!=(q.id==27?6:BEGIN_TEST)||q.id<2||q.id>=FLAMP||!q.job||q.job==job||phase==TRIPPED||!lease||!ready())return;
+  if(q.op!=7||q.id<2||q.id>=FLAMP||!q.job||q.job==job||phase==TRIPPED||!lease||!ready())return;
   load(q.id);
   if(lamptem.nazwa[7]=='2'&&pgm_read_byte(&lamprom[q.id-1].nazwa[7])=='1'&&
     !memcmp_P((void*)lamptem.nazwa,&lamprom[q.id-1],7))return;
   job=q.job;half=mask=0;pair=canPair(typ);
   tuh=(lamptem.nazwa[8]-'0')*240U;
-  dziel=0;start=tuh+(typ>=100?DSEC:HOT);total=start+(pair?(typ>=100?DSEC:HOT):0);lease=800;phase=RUNNING;
+  dziel=0;start=tuh+(isEZ(typ)?DSEC:HOT);total=start+(pair?(isEZ(typ)?DSEC:HOT):0);lease=800;phase=RUNNING;
  }
 }
 static void transmit(void){
@@ -162,10 +164,10 @@ static void transmit(void){
  ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
   x.state=phase;x.fault=err|trip;x.id=typ-half;x.part=half;x.mask=mask;
   x.temp=((uint32_t)mrezadc*509)>>16;x.ready=ready()&&phase!=TRIPPED&&phase!=RUNNING;
-  x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?(typ>=100?DSEC:HOT):0);x.total=total;
+  x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?(isEZ(typ)?DSEC:HOT):0);x.total=total;
   x.live=(Values){uh,ih,ug1,ua,ia,ug2,ig2,0,0,0};
-  x.live.s=0x970A; x.live.k=0x9600U; /* telemetry version, not a result */
-  if(phase==RUNNING){uint16_t dwell=typ>=100?DSEC:HOT; x.live.r=start>dwell?start-dwell:0;}
+  x.live.s=0x970B; x.live.k=0x9600U; /* telemetry version, not a result */
+  if(phase==RUNNING){uint16_t dwell=isEZ(typ)?DSEC:HOT; x.live.r=start>dwell?start-dwell:0;}
   if(!mask&&(phase==TRIPPED||phase==IDLE)){
    if(phase==TRIPPED)x.first=detail97;
    x.second=snap95;x.second.r=ackSeq95;x.second.k=0x9500U|ack95;

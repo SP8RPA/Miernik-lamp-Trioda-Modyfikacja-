@@ -26,27 +26,29 @@ input,select{max-width:100%;background:#07131f;color:#fff;padding:9px;border:1px
 <section><div class="row"><input id="filter" type="search" placeholder="Lampa, numer lub opis"><select id="size"><option value="2">Pary</option><option value="4">Kwartety</option></select><label>Tolerancja <input id="tol" type="number" min="1" max="25" value="5"> %</label></div>
 <div id="match"></div><small>Najmniejsze różnice Ia i S wśród widocznych prób. Każda próba tylko raz. Opisy są lokalne dla tej przeglądarki.</small></section>
 <details><summary>Dziennik alarmów</summary><div id="alarms"></div></details><p class="muted" id="note">Ostatnie 20 wyników zapisanych w panelu</p><div id="list"></div>
-<section><h2>Porównaj dwie próby</h2><p class="muted">Wybierz dwa wyniki tego samego typu lampy.</p><div class="row"><select id="left"></select><select id="right"></select></div><div class="table" id="cmp"></div></section><footer><span>SP8RPA · AVT5229 · RC9.7a</span><span id="stamp">Tylko podgląd</span></footer></main><article id="paper"></article>
+<section><h2>Porównaj dwie próby</h2><p class="muted">Wybierz dwa wyniki tego samego typu lampy.</p><div class="row"><select id="left"></select><select id="right"></select></div><div class="table" id="cmp"></div></section><footer><span>SP8RPA · AVT5229 · RC9.7b</span><span id="stamp">Tylko podgląd</span></footer></main><article id="paper"></article>
 <script>
 const $=s=>document.getElementById(s),set=(s,v)=>$(s).textContent=v;
 const names=['Żarzenie','Prąd żarzenia','Siatka G1','Anoda','Prąd anody','Siatka G2','Prąd G2','Nachylenie S','Opór R','Wzmocnienie K'];
 const unit=['V','mA','V','V','mA','V','mA','mA/V','kΩ','V/V'];
 const scale=[10,0.1,-10,1,100,1,100,10,10,10],digits=[1,0,1,0,2,0,2,1,1,1];
-const val=(v,i,id=0)=>!v||i>=7&&(v[i]>=999||id>=98||i===9&&id>=79)?'—':(v[i]/scale[i]).toFixed(digits[i]).replace('.',',');
+const ez97=id=>id>=98&&id<108;
+const val=(v,i,id=0)=>!v||i>=7&&(v[i]>=999||ez97(id)||i===9&&id>=79&&id<108)?'—':(v[i]/scale[i]).toFixed(digits[i]).replace('.',',');
 let rows=[],old='',last=0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function key96(h){return 'sp8rpa96/'+h.num+'/'+h.id+'/'+JSON.stringify(h.sections.map(s=>s.v))}
 function memo(h){try{return JSON.parse(localStorage.getItem(key96(h)))||{}}catch{return {}}}
 function saveNote(i,field,value){try{let h=rows[i];localStorage.setItem(key96(h),JSON.stringify({...memo(h),[field]:value}))}catch{set('note','Brak pamięci przeglądarki. Opis niezapisany.')}}
 function grade(h,s){
- if(h.id>=98)return 'Test porównawczy DC';
- if([31,74].includes(h.id)||!s.ia||!s.s||s.v[7]>=999)return 'Brak oceny';
+ if(ez97(h.id))return 'Test porównawczy DC';
+ if(h.id<=-200)return "Archiwum / inny punkt";
+ if(!s.ia||!s.s||s.v[7]>=999)return 'Brak oceny';
  let a=Math.round(10*s.v[4]/s.ia),b=Math.round(100*s.v[7]/s.s),m=Math.min(a,b);
- return 'Ia '+a+'% · S '+b+'% · '+(h.id>=79?'orientacyjnie':Math.max(a,b)>120?'sprawdź':m>=100?'bardzo dobra':m>=85?'dobra':m>=70?'użyteczna':m>=40?'słaba':'bardzo słaba')
+ return 'Ia '+a+'% · S '+b+'% · '+(h.id>=79&&h.id<108?'orientacyjnie':Math.max(a,b)>120?'sprawdź':m>=100?'bardzo dobra':m>=85?'dobra':m>=70?'użyteczna':m>=40?'słaba':'bardzo słaba')
 }
 function diff(a,b){return a+b?200*Math.abs(a-b)/(a+b):Infinity}
 function fit(a,b){
- if(a.id!==b.id||a.id>=98||a.sections.length!==b.sections.length)return null;
+ if(a.id!==b.id||ez97(a.id)||a.sections.length!==b.sections.length)return null;
  let ia=0,s=0;
  for(let k=0;k<a.sections.length;k++){
   let x=a.sections[k].v,y=b.sections[k].v;
@@ -81,7 +83,7 @@ function filter96(){
  $('match').innerHTML=g.map(v=>'<p><b>'+v.item[0].name+' &nbsp; '+v.item.map(h=>'#'+h.num).join(' + ')+'</b> · ΔIa '+v.ia.toFixed(2)+'% · ΔS '+v.s.toFixed(2)+'%</p>').join('')||'Brak zestawu w tolerancji.'
 }
 function bars96(h){
- if(h.id>=98||[31,74].includes(h.id))return '';
+ if(ez97(h.id)||h.id<=-200)return '';
  let chart='';
  for(let s of h.sections){
   for(let [name,v] of [['Ia',s.ia?10*s.v[4]/s.ia:null],['S',s.s&&s.v[7]<999?100*s.v[7]/s.s:null]]){
@@ -96,7 +98,7 @@ function report96(i,label){
  r.innerHTML='<h2>'+esc(h.name)+' · #'+h.num+'</h2><p>'+esc(m.maker||'')+' '+esc(m.sn||'')+'</p>'+
  h.sections.map((s,k)=>'<p>'+(k+1)+'. '+grade(h,s)+'</p>').join('')+
  (label?'':bars96(h)+$('rec'+i).querySelector('.table').outerHTML+'<p>'+esc(m.note||'')+'</p><p>Ocena orientacyjna w podanym punkcie pracy.</p>')+
- '<small>SP8RPA · RC9.7a · wydruk '+new Date().toLocaleDateString('pl-PL')+'</small>';
+ '<small>SP8RPA · RC9.7b · wydruk '+new Date().toLocaleDateString('pl-PL')+'</small>';
  window.print()
 }
 function tools96(h,i){
@@ -127,7 +129,7 @@ function compareRows(){
  if(!a||!b||a===b||a.id!==b.id){set('cmp','Potrzebne dwie różne próby tego samego typu.');return}
  let t='<table><tr><th>Sekcja</th><th>#'+a.num+'</th><th>#'+b.num+'</th><th>Różnica</th></tr>';
  a.sections.forEach((s,j)=>{
-  for(let i of a.id>=98?[4]:[4,7]){
+  for(let i of ez97(a.id)?[4]:[4,7]){
    let x=s.v,y=b.sections[j].v,p=diff(x[i],y[i]);
    t+='<tr><td>'+(j+1)+' · '+(i===4?'Ia':'S')+' ['+unit[i]+']</td><td>'+val(x,i,a.id)+'</td><td>'+val(y,i,a.id)+'</td><td>'+(!Number.isFinite(p)||i===7&&Math.max(x[i],y[i])>=999?'—':p.toFixed(2)+'%')+'</td></tr>'
   }
@@ -144,7 +146,7 @@ function historyRows(d){
  let j=rows.findIndex((h,i)=>i>0&&h.id===rows[0].id);
  $('right').value=String(j<0?0:j);compareRows();
  $('list').innerHTML=rows.map((h,j)=>{
- let a=h.sections,columns=a.map((s,k)=>'<th>'+(h.id>=98?'A':'Sekcja ')+(k+1)+'</th>').join('');
+ let a=h.sections,columns=a.map((s,k)=>'<th>'+(ez97(h.id)?'A':'Sekcja ')+(k+1)+'</th>').join('');
  let body=names.map((n,i)=>'<tr><td>'+n+' · '+unit[i]+'</td>'+a.map(s=>'<td>'+val(s.v,i,h.id)+'</td>').join('')+'</tr>').join('');
  return '<details id="rec'+j+'"><summary><small>#'+h.num+'</small><b>'+h.name+'</b><span>Ia &nbsp;'+a.map(s=>val(s.v,4)).join(' / ')+' mA</span></summary><div class="table"><table><thead><tr><th>Parametr</th>'+columns+'</tr></thead><tbody>'+body+'</tbody></table></div>'+tools96(h,j)+'</details>';
  }).join('')||'<p class="muted">Brak zakończonych pomiarów.</p>';filter96();

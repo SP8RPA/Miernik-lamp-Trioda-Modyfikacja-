@@ -35,7 +35,7 @@ void press(int key,int expected){
 }
 int main(){
  using namespace UI;
- online=true;link.driver=26;link.ready=true;link.state=IDLE;
+ online=true;link.driver=26;link.ready=true;link.live.s=0x970B;link.state=IDLE;
  press(20,List);press(70,PatchMenu);show("atlas");
  for(const auto &m:atlas){
   for(int i=79;i<98;i++)if(equal(m.profile,db[i].name)){

@@ -12,15 +12,31 @@ bool member(int i,int cat){
  if(cat==9)return (db[i].name[0]=='K'&&db[i].name[1]=='T')||strstr(db[i].name,"EL")==db[i].name||strstr(db[i].name,"L8")&&meta[i].group==3||meta[i].group==4||equal(db[i].name,"6F6S")||equal(db[i].name,"6AS7")||equal(db[i].name,"6N5S")||equal(db[i].name,"6S19P");
  return cat==meta[i].group;
 }
-bool match(int i){return member(i,category)&&(!only||fav[i])&&(prefix(db[i].name)||prefix(meta[i].alias));}
+bool russian97(int i){
+  return (i>=8&&i<=15)||i==22||i==33||(i>=72&&i<=78)||i>=108;
+}
+bool latin97(int i){
+ if(!russian97(i))return false;
+ char alt[8]={};
+ for(int j=0;j<6&&db[i].name[j];++j){
+  char c=db[i].name[j];alt[j]=c=='N'?'H':c=='S'?'C':c;
+ }
+ if(prefix(alt)||prefix("ZSRR"))return true;
+ for(int j=0;j<6&&alt[j];++j)if(alt[j]=='C')alt[j]='S';
+ if(prefix(alt))return true;
+ for(int j=0;j<6&&alt[j];++j)if(alt[j]=='S')alt[j]='C';
+ for(int j=0;j<6&&alt[j];++j)if(alt[j]=='H')alt[j]='N';
+ return prefix(alt);
+}
+bool match(int i){return member(i,category)&&(!only||fav[i])&&(prefix(db[i].name)||prefix(meta[i].alias)||latin97(i));}
 bool beforeId(int i,int j){
  if(sortMode==2&&meta[i].group!=meta[j].group)return meta[i].group<meta[j].group;
  int c=strcmp(db[i].name,db[j].name);return sortMode==1?c>0:c<0;
 }
-int ids[108];
+int ids[lampCount];
 int filtered(){
  int n=0;
- for(int i=0;i<108;i++){
+ for(int i=0;i<lampCount;i++){
   if(match(i)){int j=n++;while(j&&beforeId(i,ids[j-1])){ids[j]=ids[j-1];j--;}ids[j]=i;}
   if(doubleTube(i))i++;
  }

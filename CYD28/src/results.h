@@ -28,18 +28,18 @@ static void load(){
  for(int k=0;k<20;k++){
   char key[12];snprintf(key,sizeof key,"r93_%02d",k);Item r{};
   if(!prefs.isKey(key)||prefs.getBytesLength(key)!=sizeof r||prefs.getBytes(key,&r,sizeof r)!=sizeof r)continue;
-  if(!r.serial||r.serial%20!=k||r.type>=108||r.crc!=checksum((const uint8_t*)&r,46))continue;
+  if(!r.serial||r.serial%20!=k||(r.type&0x7fff)>=lampCount||r.crc!=checksum((const uint8_t*)&r,46))continue;
   if(r.serial>serial)serial=r.serial;
  }
  for(int j=0;j<20&&serial>(uint32_t)j;j++){
   char key[12];snprintf(key,sizeof key,"r93_%02u",unsigned((serial-j)%20));Item r{};
   if(!prefs.isKey(key)||prefs.getBytesLength(key)!=sizeof r||prefs.getBytes(key,&r,sizeof r)!=sizeof r)continue;
-  if(r.serial!=serial-j||r.type>=108||r.crc!=checksum((const uint8_t*)&r,46))continue;
-  numbers[used]=r.serial;hist[used]=r.type;record[used]=r.data;used++;
+  if(r.serial!=serial-j||(r.type&0x7fff)>=lampCount||r.crc!=checksum((const uint8_t*)&r,46))continue;
+  numbers[used]=r.serial;hist[used]=r.type&0x7fff;prior97[used]=!(r.type&0x8000);record[used]=r.data;used++;
  }
 }
 static void save(){
- Item r={++serial,uint16_t(UI::hist[0]),UI::record[0],0};
+ Item r={++serial,uint16_t((revised97(UI::hist[0])?0x8000:0)|UI::hist[0]),UI::record[0],0};
  UI::numbers[0]=serial; r.crc=checksum((const uint8_t*)&r,46);
  char key[12];snprintf(key,sizeof key,"r93_%02u",unsigned(serial%20));
  saved=prefs.putBytes(key,&r,sizeof r)==sizeof r;
@@ -48,14 +48,14 @@ struct Reading {
  Status st;uint32_t last,rev;
  int type,progress,count;
  bool online,run,pending,cancel,sd,persist;
- UI::Alarm96 logs[6];int nlogs;uint32_t nums[20];int ids[20];UI::ResultPair pairs[20];
+ UI::Alarm96 logs[6];int nlogs;uint32_t nums[20];int ids[20];bool prior[20];UI::ResultPair pairs[20];
 };
 static void capture(Reading &r){
  using namespace UI;
  r.st=UI::link;r.last=lastRx;r.rev=serial;r.type=sel;r.count=used;
  r.online=online;r.run=page==Run;r.pending=pending;r.cancel=page==Cancel;
  r.progress=progress;r.sd=sdok;r.persist=saved;
- r.nlogs=alarmCount;memcpy(r.logs,alarms,sizeof alarms);memcpy(r.nums,numbers,sizeof numbers);memcpy(r.ids,hist,sizeof hist);memcpy(r.pairs,record,sizeof record);
+ r.nlogs=alarmCount;memcpy(r.logs,alarms,sizeof alarms);memcpy(r.nums,numbers,sizeof numbers);memcpy(r.ids,hist,sizeof hist);memcpy(r.prior,prior97,sizeof prior97);memcpy(r.pairs,record,sizeof record);
 }
 struct Json{
  char *buf;size_t room;
@@ -84,11 +84,11 @@ struct Json{
   add("]");
   add(",\"rev\":%lu,\"history\":[",(unsigned long)r.rev);
   for(int j=0;j<r.count;j++){
-   int id=r.ids[j];bool old84=UI::legacy84(id,r.pairs[j]);bool two=UI::doubleTube(id);
-   add("%s{\"num\":%lu,\"name\":\"%s\",\"id\":%d,\"sections\":[",j?",":"",(unsigned long)r.nums[j],old84?"EL84 48mA" : ::db[id].name,old84?-25:id);
+   int id=r.ids[j];bool old=r.prior[j]&&revised97(id);bool old84=UI::legacy84(id,r.pairs[j]);bool two=UI::doubleTube(id);
+   add("%s{\"num\":%lu,\"name\":\"%s\",\"id\":%d,\"sections\":[",j?",":"",(unsigned long)r.nums[j],old84?"EL84 48mA" : ::db[id].name,old84?-25:old?-200-id:id);
    for(int k=0;k<=int(two);k++){
     const auto &d=::db[id+k];
-    add("%s{\"code\":\"%s\",\"ia\":%d,\"s\":%d,\"v\":",k?",":"",d.code,old84?480:d.ia,old84?113:d.s);
+    add("%s{\"code\":\"%s\",\"ia\":%d,\"s\":%d,\"v\":",k?",":"",d.code,old84?480:old||model97(id+k)?0:d.ia,old84?113:old||model97(id+k)?0:d.s);
     values(r.pairs[j].value[k]);add("}");
    }
    add("]}");

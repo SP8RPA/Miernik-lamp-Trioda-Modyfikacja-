@@ -59,9 +59,9 @@ Return97 trail97[16];
 unsigned depth97=0;
 char savedQuery97[8]={};int savedLen97=0;
 int page=Home,sel=4,base=0,hist[20],used=0,progress=0,active=0,which=0;
-bool fav[108],only=false,detail=false;char query[8]={};int len=0;
+bool fav[lampCount],only=false,detail=false;char query[8]={};int len=0;
 bool equal(const char*a,const char*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
-bool doubleTube(int i){return i<107&&db[i].code[1]=='1'&&db[i+1].code[1]=='2'&&equal(db[i].name,db[i+1].name);}
+bool doubleTube(int i){return i+1<lampCount&&db[i].code[1]=='1'&&db[i+1].code[1]=='2'&&equal(db[i].name,db[i+1].name);}
 #include "browse.h"
 Status link={};bool online=false,sdok=false,pending=false,received=false;
 uint16_t myJob=0;
@@ -94,6 +94,7 @@ void metric(int x,int y,const char*k,const char*v){rect(x,y,147,62,panel,6);txt(
 
 struct ResultPair{Values value[2];};
 bool legacy84(int id,const ResultPair &p){return id==25&&p.value[1].k!=0x970A;}
+bool prior97[20]={};
 ResultPair record[20];int sampleId=0;
 int amps(int i,int slot){return record[slot].value[i-sel].ia;}
 int slope(int i,int slot){return record[slot].value[i-sel].s;}
@@ -102,11 +103,11 @@ int gm(int i){return slope(i,sampleId);}
 #include "selection96.h"
 const char *faultText(){
  if(!online)return "Brak łączności z ATmegą";
- if(sel==25&&link.live.s!=0x970A&&!link.fault)return "Wgraj RC9.7a na ATmega32";
+ if(link.live.s!=0x970B&&!link.fault)return "Wgraj RC9.7b na ATmega32";
  if(link.fault)return reason96(link.fault,diag95()?link.second.s:0);
  return link.ready?"Sprawdź podstawkę i lampę":"Sprawdź napięcia i LM35";
 }
-bool allowed(){return (sel!=25||link.live.s==0x970A)&&online&&validBoard(link.driver)&&link.ready&&!link.fault&&
+bool allowed(){return (link.live.s==0x970B)&&online&&validBoard(link.driver)&&link.ready&&!link.fault&&
  (link.state==IDLE||link.state==COMPLETE);}
 int pct(int x,int y){return y?(100*x+y/2)/y:-1;}
 const char*ratio(int n){return n<0?"--":fmt(n,0,"%");}
@@ -158,17 +159,17 @@ void socketPage(){
    for(int i=0;i<n;i++)if(k&&pins[i]==k+'0'){if(l)dest[l++]=',';dest[l++]='1'+i;}
    dest[l]=0;txt(cx,173,l?dest:"-",l>4?0:1,l?white:dim,2);
   }
-  txt(240,210,sel>=98?"A1 i A2 przez osobne 10 kOhm":"G1 przez 10 kOhm przy nóżce.  -  wolne",0,dim,2);
+  txt(240,210,rectifier97(sel)?"A1 i A2 przez osobne 10 kOhm":"G1 przez 10 kOhm przy nóżce.  -  wolne",0,dim,2);
   txt(240,235,"Przepinaj tylko bez napięcia",1,gold,2);
   btn(12,259,118,51,"Wstecz",Back97);btn(137,259,174,51,"Podstawka",Socket,cyan);btn(318,259,150,51,"Nastawy",Point);
   return;
  }
- if(sel>=98){diodeSocket(n,pins);return;}
+ if(rectifier97(sel)){diodeSocket(n,pins);return;}
  if(page==Point){
  const Lamp &d=db[sel];txt(240,67,note(sel),1,gold,2);
  metric(12,86,"Żarzenie",fmt(d.h,1," V"));metric(166,86,"Anoda",fmt(d.a,0," V"));metric(320,86,"G2",d.g2?fmt(d.g2,0," V"):"--");
  metric(12,154,"G1 (-V)",fmt(d.g,1," V"));metric(166,154,"Ia ref.",fmt(d.ia,1," mA"));metric(320,154,"S ref.",fmt(d.s,1," mA/V"));
- txt(240,236,"Punkt odniesienia - ocena orientacyjna",0,dim,2);
+ txt(240,236,model97(sel)?"Ia i S szacowane / bez oceny":"Punkt odniesienia - ocena orientacyjna",0,dim,2);
  foot("Gniazda",Bananas,"Wstecz",Back97);return;}
  const int cx=116,cy=143;
  for(int i=0;i<n;i++){
@@ -196,10 +197,10 @@ void paint(){
  if(page==PatchMenu||page==PatchView){patchPaint();return;}
  if(page==AlarmPage){alarmPage();return;}if(page==Pairs){matchPage();return;}
  if(page==Types){categories();return;}if(page==Card||page==Bounds||page==Stops){card();return;}
- if(sel>=98&&used&&(page==Result)){diodeResult();return;}
- if((page==Socket||page==Point||page==Bananas)&&sel>=79){socketPage();return;}
+ if(rectifier97(sel)&&used&&(page==Result)){diodeResult();return;}
+ if((page==Socket||page==Point||page==Bananas)&&adapter97(sel)){socketPage();return;}
  if(page==Home){
- txt(12,22,"AVT5229 RC9.7a",2);
+ txt(12,22,"AVT5229 RC9.7b",2);
  bool ip=wifiInfo[0]>='0'&&wifiInfo[0]<='9';
  if(ip)txt(455-width(wifiInfo,1),22,"IP",0,dim,1);
  txt(465,22,wifiInfo,1,ip?green:dim,1);
@@ -215,18 +216,18 @@ void paint(){
  btn(128,51,154,45,category==2?"2 triody":category?types[category]:"Rodzaj",Types,category?cyan:button);
  btn(288,51,73,45,sortNames[sortMode],44,sortMode?gold:button);
  btn(367,51,101,45,"Ulubione",30,only?gold:button);
- for(int j=0;j<6&&base+j<n;j++){int i=ids[base+j];int x=12+j%2*232,y=102+j/2*50;rect(x,y,224,45,panel,6);txt(x+7,y+22,db[i].name,1);txt(x+165,y+23,len&&!prefix(db[i].name)?meta[i].alias:shortType[meta[i].group],0,dim,1);hit(x,y,164,45,100+i);btn(x+171,y,53,45,fav[i]?"Tak":"+",220+i,fav[i]?gold:button,2);}
+ for(int j=0;j<6&&base+j<n;j++){int i=ids[base+j];int x=12+j%2*232,y=102+j/2*50;rect(x,y,224,45,panel,6);txt(x+7,y+22,db[i].name,1);txt(x+165,y+23,len&&prefix(meta[i].alias)&&!prefix(db[i].name)?meta[i].alias:shortType[meta[i].group],0,dim,1);hit(x,y,164,45,100+i);btn(x+171,y,53,45,fav[i]?"Tak":"+",220+i,fav[i]?gold:button,2);}
  if(!n){txt(240,151,only?"Dodaj lampy przyciskiem +":"Brak pasujących lamp",1,dim,2);btn(94,185,292,46,"Wyczyść filtry",31);}
  btn(12,257,116,53,"Wstecz",Back97);btn(136,257,96,53,"Poprz.",base?32:0,base?button:panel);txt(286,284,fmt(n?base/6+1:0),1,white,1);txt(291,284,"/",1,dim);txt(302,284,fmt((n+5)/6));btn(350,257,118,53,"Dalej",base+6<n?33:0,base+6<n?button:panel);
  }else if(page==Search){
- head("Szukaj lampy");txt(15,69,len?query:"Wpisz nazwę",1,cyan);btn(225,48,111,42,"Wstecz",Back97);btn(341,48,127,42,"Usuń",34);
+ head("Szukaj A-Z / 0-9");txt(15,69,len?query:"Typ lub ZSRR",1,cyan);btn(225,48,111,42,"Wstecz",Back97);btn(341,48,127,42,"Usuń",34);
  const char*keys="1234567890QWERTYUIOPASDFGHJKLZXCVBNM";
  for(int i=0;i<36;i++){char a[]={keys[i],0};btn(11+i%10*46,94+i/10*54,42,50,a,300+keys[i]);}
  btn(287,256,181,50,"Pokaż listę",List,green);
  }else if(page==Ready){
  head("Przed pomiarem");txt(16,74,d.name,3);txt(140,74,shortType[meta[sel].group],0,dim);btn(263,49,205,47,"Karta lampy",45,button);
  rect(12,102,456,85,panel,7);rect(23,111,66,66,button,7);char code[]={d.code[0],0};txt(56,143,code,3,gold,2);
- if(sel>=79){
+ if(adapter97(sel)){
  const char* pins=wiring[sel<98?sel-79:19+(sel-98)/2].pins;int n=0;while(pins[n])n++;
  txt(101,125,socketType(n),1);txt(101,156,"Adapter J",0,dim);
  btn(266,113,190,62,"Schemat",Bananas,cyan,2);
@@ -237,12 +238,12 @@ void paint(){
   txt(101,128,"Podstawka",1);txt(101,157,"Widok z góry",0,dim);socketMap(d.code[0]);
  }else{txt(103,125,"Adapter J",1);txt(103,156,"Wymaga osobnego adaptera",0,dim);}
  txt(240,211,faultText(),1,allowed()?green:gold,2);
- txt(240,236,sel>=79?note(sel):"Nie dotykaj układu pod napięciem.",0,dim,2);
+ txt(240,236,adapter97(sel)?note(sel):"Nie dotykaj układu pod napięciem.",0,dim,2);
  foot("Wstecz",Back97,allowed()?"Dalej":"Diagnostyka",allowed()?Confirm:More,allowed()?green:button);
  }else if(page==Confirm){
  head("Potwierdź pomiar");txt(240,85,d.name,3,white,2);
- txt(240,133,sel>=79?note(sel):"START włącza napięcia pomiarowe.",1,gold,2);
- txt(240,174,allowed()?sel>=98?"Adapter z rezystorami?":"Sprawdź lampę":faultText(),1,white,2);
+ txt(240,133,adapter97(sel)?note(sel):model97(sel)?"Punkt obniżony / bez oceny":"START włącza napięcia pomiarowe.",1,gold,2);
+ txt(240,174,allowed()?rectifier97(sel)?"Adapter z rezystorami?":"Sprawdź lampę":faultText(),1,white,2);
  if(allowed())btn(65,207,350,48,"START",40,green,2);
  btn(12,264,456,46,"Wstecz",Back97);
  }else if(page==Run){
@@ -252,7 +253,7 @@ void paint(){
  bar(12,92,456,progress,gold);
  Values u=link.live;
  metric(12,115,"Żarzenie",fmt(u.h,1," V"));metric(166,115,"Anoda",fmt(u.a,0," V"));metric(320,115,"Prąd anody",fmt(u.ia,2," mA"));
- if(sel>=98)txt(240,211,"Test DC / 10 kOhm na anodę",1,gold,2);else
+ if(rectifier97(sel))txt(240,211,"Test DC / 10 kOhm na anodę",1,gold,2);else
   {metric(12,182,"Prąd żarzenia",fmt(u.ih*10,0," mA"));metric(166,182,"G1 (-V)",fmt(u.g,1," V"));metric(320,182,"G2",fmt(u.g2,0," V"));}
  btn(12,253,456,57,"STOP",Cancel,red,2);
  }else if(page==Cancel){head("Pomiar przerwany");txt(240,100,link.fault||!online?faultText():"Brak pełnego wyniku",1,gold,2);
@@ -262,8 +263,8 @@ void paint(){
  head(triodeRadio(sel)?"Wynik triody":"Wyniki");
  if(!used){txt(240,110,"Nie masz jeszcze wyników",1,white,2);foot("Menu",Home,"Wybierz lampę",List);}
  else {
- int i=sel+which;bool old84=legacy84(sel,record[sampleId]);const auto &u=db[i];bool uncertain=sel==31||sel==74;int a=uncertain?-1:pct(ia(i),old84?4800:10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),old84?113:u.s),m=a<s?a:s;
- txt(13,69,d.name,2);txt(468,69,sel>=79?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||sel>=79?gold:green,1);
+ int i=sel+which;bool old84=legacy84(sel,record[sampleId]);const auto &u=db[i];bool prior=prior97[sampleId]&&revised97(i);bool uncertain=prior||model97(i);int a=uncertain?-1:pct(ia(i),old84?4800:10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),old84?113:u.s),m=a<s?a:s;
+ txt(13,69,d.name,2);txt(468,69,prior?"Archiwum":model97(i)||!u.s?"Bez oceny":adapter97(sel)?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||adapter97(sel)?gold:green,1);
  for(int j=0;j<2;j++){int y=103+j*33;txt(13,y,j?"S":"Ia",1,cyan);txt(51,y,j?gm(i)>=999?"--":fmt(gm(i),1," mA/V"):fmt(ia(i),2," mA"));int val=j?s:a;bar(175,y-6,218,val<0?0:val,j?cyan:green);txt(467,y,ratio(val),1,white,1);}
  bool same=two&&d.s==db[sel+1].s&&d.ia==db[sel+1].ia&&d.g==db[sel+1].g;
  if(two){btn(12,161,219,43,"Sekcja 1",35,which?button:cyan);btn(240,161,228,43,"Sekcja 2",36,which?cyan:button);
@@ -271,7 +272,7 @@ void paint(){
  bool asym=(ia(sel)+ia(sel+1)&&diff96(ia(sel),ia(sel+1))>2000)||(d.s&&gm(sel)<999&&gm(sel+1)<999&&gm(sel)+gm(sel+1)&&diff96(gm(sel),gm(sel+1))>2000);
  txt(240,242,asym?"Duża asymetria / powtórz pomiar":"Ocena orientacyjna",0,asym?gold:dim,2);}
  else txt(240,230,"Różne parametry sekcji",1,dim,2);
- } else txt(240,198,sel==25?(old84?"Archiwum 48 mA / powtórka 36 mA":"EL84   36 mA   /   G1 -8,4 V"):sel>=79?note(sel):"Jedna sekcja - bez porównania",1,dim,2);
+ } else txt(240,198,sel==25?(old84?"Archiwum 48 mA / powtórka 36 mA":"EL84   36 mA   /   G1 -8,4 V"):adapter97(sel)?note(sel):model97(i)?"Punkt obniżony / bez oceny":"Jedna sekcja - bez porównania",1,dim,2);
  resultFooter97(false);
  }}
  else if(page==History){head("Historia pomiarów");
@@ -284,7 +285,7 @@ void paint(){
  btn(12,175,220,60,"Wi-Fi i OTA",48,button);btn(240,175,228,60,"Alarmy",65,button);
  foot("Menu",Home,"Diagnostyka",More);}
  else if(page==More){
- head("Diagnostyka RC9.7a");
+ head("Diagnostyka RC9.7b");
  bool snap=online&&diag95()&&link.state==TRIPPED;
  txt(240,snap?55:65,ackView?ackMsg():faultText(),snap?0:1,ackView==1?green:gold,2);
  if(snap){
@@ -307,7 +308,7 @@ void paint(){
  else if(page==Info){head("Szczegóły wyniku");Values u=record[sampleId].value[which];
  metric(12,52,"Żarzenie",fmt(u.h,1," V"));metric(166,52,"Prąd żarzenia",fmt(u.ih*10,0," mA"));metric(320,52,"G1 (-V)",fmt(u.g,1," V"));
  metric(12,119,"Anoda",fmt(u.a,0," V"));metric(166,119,"G2",fmt(u.g2,0," V"));metric(320,119,"Prąd G2",fmt(u.i2,2," mA"));
- metric(12,186,"S (mA/V)",u.s>=999?"--":fmt(u.s,1));metric(166,186,"R (kOhm)",u.r>=999?"--":fmt(u.r,1));metric(320,186,"K (V/V)",sel>=79?"--":u.k>=999?">=99,9":fmt(u.k,1));
+ metric(12,186,"S (mA/V)",u.s>=999?"--":fmt(u.s,1));metric(166,186,"R (kOhm)",u.r>=999?"--":fmt(u.r,1));metric(320,186,"K (V/V)",adapter97(sel)?"--":u.k>=999?">=99,9":fmt(u.k,1));
  foot("Menu",Home,"Wstecz",Back97);}
 }
 void dispatch97(int key){
@@ -328,8 +329,8 @@ void dispatch97(int key){
  }
  if(key>=400){sampleId=key-400;sel=hist[key-400];which=0;active=1;page=Result;}
  else if(key>=348){if(len<6){query[len++]=key-300;query[len]=0;}base=0;}
- else if(key>=220){fav[key-220]=!fav[key-220];if(base>=filtered())base=0;}
- else if(key>=100){sel=key-100;page=Ready;}
+ else if(key>=220&&key<220+lampCount){fav[key-220]=!fav[key-220];if(base>=filtered())base=0;}
+ else if(key>=100&&key<100+lampCount){sel=key-100;page=Ready;}
  else if(key>=50&&key<=59)pick(key-50);
  else if(key>=20){
  switch(key){
@@ -397,8 +398,8 @@ void go(int key){
 bool tap(int x,int y){for(int i=0;i<count;i++){Area a=areas[i];if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h){go(a.key);return true;}}return false;}
 void savePair(){
  depth97=0;
- for(int j=19;j>0;--j){numbers[j]=numbers[j-1];hist[j]=hist[j-1];record[j]=record[j-1];}
- hist[0]=sel;record[0].value[0]=link.first;record[0].value[1]=link.second;if(sel==25)record[0].value[1].k=0x970A;
+ for(int j=19;j>0;--j){numbers[j]=numbers[j-1];hist[j]=hist[j-1];record[j]=record[j-1];prior97[j]=prior97[j-1];}
+ prior97[0]=false;hist[0]=sel;record[0].value[0]=link.first;record[0].value[1]=link.second;if(sel==25)record[0].value[1].k=0x970A;
  if(used<20)used++;
  sampleId=0;which=doubleTube(sel)?1:0;active=1;page=Result;
 }
