@@ -10,12 +10,19 @@ static void saveAlarms(){
  if(!UI::alarmChanged||UI::pending||UI::page==UI::Run||UI::link.state==RUNNING)return;
  Log96 log{};log.count=UI::alarmCount;memcpy(log.items,UI::alarms,sizeof log.items);
  log.crc=SIGN(log);UI::alarmChanged=false;
- prefs.putBytes("alarms96",&log,sizeof log);
+ prefs.putBytes("alarms97",&log,sizeof log);
 }
 static void load(){
  Log96 log{};
- if(prefs.isKey("alarms96")&&prefs.getBytesLength("alarms96")==sizeof log&&prefs.getBytes("alarms96",&log,sizeof log)==sizeof log&&log.count<=6&&log.crc==SIGN(log)){
+ if(prefs.isKey("alarms97")&&prefs.getBytesLength("alarms97")==sizeof log&&prefs.getBytes("alarms97",&log,sizeof log)==sizeof log&&log.count<=6&&log.crc==SIGN(log)){
   UI::alarmCount=log.count;memcpy(UI::alarms,log.items,sizeof log.items);
+ }
+ else if(!prefs.isKey("alarms97")){
+  struct OldLog {uint16_t count,items[6][8],crc;} old{};
+  if(prefs.isKey("alarms96")&&prefs.getBytesLength("alarms96")==sizeof old&&prefs.getBytes("alarms96",&old,sizeof old)==sizeof old&&old.count<=6&&old.crc==SIGN(old)){
+   UI::alarmCount=old.count;
+   for(int i=0;i<old.count;i++)memcpy(&UI::alarms[i],old.items[i],sizeof old.items[i]);
+  }
  }
  using namespace UI;
  for(int k=0;k<20;k++){

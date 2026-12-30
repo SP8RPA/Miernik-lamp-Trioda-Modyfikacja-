@@ -34,7 +34,8 @@ ISR(ADC_vect)
 				else
 				{
 			      uhset = ihset = 0;
-				   err |= OVERIH;
+				   if(!(err&7))fast97=adcih;
+               err |= OVERIH;
 				}
 			}
 			else
@@ -83,7 +84,7 @@ ISR(ADC_vect)
 		case 8:
 		{
 		   adcia = ADC;
-         siaadc += adcia;
+         iaSum97 += norm97(adcia,range);
 			kanal = 9;
 		   CLKUG1SET;
          ADMUX = ADRUG2;
@@ -99,7 +100,8 @@ ISR(ADC_vect)
 				
    				uaset = ug2set = 0;
                PWMUA = PWMUG2 = 0;;
-				   err |= OVERIA;
+				   if(!(err&7))fast97=adcia;
+               err |= OVERIA;
 				}
 			}
 			else
@@ -163,7 +165,8 @@ ISR(ADC_vect)
 				{
 					ug2set = 0;
 					PWMUG2 = 0;
-					err |= OVERIG;
+					if(!(err&7))fast97=adcig2;
+               err |= OVERIG;
 				}
 			}
 			else
@@ -181,13 +184,20 @@ ISR(ADC_vect)
 			kanal = 0;
 	      if( ADC >= ug1set ) { CLKUG1RST; }
          ADMUX = ADRUG1;
-      	if( probki == LPROB )
+      	if((probki&31)==31){
+          block97.a=suaadc-previous97.a;block97.i=iaSum97-previous97.i;
+          block97.g=sug2adc-previous97.g;block97.i2=sig2adc-previous97.i2;
+          rawSeq97++;
+          if(probki==LPROB)previous97=(Block97){0};
+          else previous97=(Block97){suaadc,sug2adc,sig2adc,iaSum97};
+        }
+        if( probki == LPROB )
 	      {
 	         sample_age=0; mrezadc = srezadc;
    	      mihadc = sihadc;
    	      muhadc = suhadc;
 	         muaadc = suaadc;
-   	      miaadc = siaadc;
+   	      iaFull97=iaSum97;iaSum97=0;
 	         mug2adc = sug2adc;
    	      mig2adc = sig2adc;
       	   mug1adc = sug1adc;

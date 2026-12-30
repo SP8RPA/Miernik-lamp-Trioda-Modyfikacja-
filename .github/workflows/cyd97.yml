@@ -26,14 +26,16 @@ jobs:
           tar xzf compiler.tar.gz
       - name: Build CYD 4 and 2.8
         run: |
-          mkdir output
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr
+          bash build97.sh
           for d in CYD CYD28; do
             (cd "$d" && python3 build9.py && python3 full97.py)
             cp "$d"/RC9_7_*.bin output/
           done
           cd output
           test "$(ls *.bin | wc -l)" = 4
-          sha256sum *.bin | tee SHA256SUMS
+          sha256sum *.hex *.bin | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: RC9_7_CYD

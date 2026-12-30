@@ -7,11 +7,19 @@ static volatile uint8_t sample_age=255,meas_age=255,phase,trip,half,pair,frozen,
 static volatile uint16_t lease,total,job,quiet;
 static volatile Values outcome[2];
 static uint16_t seq,echo;
-static volatile uint8_t high_power_ms;
+
 static uint8_t rx[64],fill;
 static volatile uint8_t wr,rd;
-#include "adc.h"
 #include "limits.h"
+#include "protect97.h"
+static volatile uint32_t iaSum97,iaFull97;
+static volatile Block97 block97,previous97;
+static volatile uint8_t rawSeq97,done97,age97=255;
+static volatile Filter97 filter97;
+static volatile Event97 event97;
+static volatile Values detail97;
+static volatile uint16_t fast97;
+#include "adc.h"
 // Status.second only when mask==0 and stopped. No change to wire size.
 static volatile uint16_t ackSeq95;
 static volatile uint8_t ack95;
@@ -20,8 +28,10 @@ static void cut(uint8_t reason){
  uhset=ihset=uaset=ug2set=PWMUA=PWMUG2=0;
  ug1set=ug1zer;pwm=0;PWMUH=0;TCCR0&=~(BIT(COM01)|BIT(COM00));
  RSTSEL;SPKOFF;
- high_power_ms=0;start=0;frozen=0;mask=0;lease=0;quiet=0;
+ confirm97(&filter97,done97,0);start=0;frozen=0;mask=0;lease=0;quiet=0;
+ detail97=(Values){0};
  if(reason){
+  if(reason&7){detail97.k=0x9701;detail97.h=fast97;detail97.ih=(reason&1)?400:1020;}
   snap95.h=uh;snap95.a=ua;snap95.g2=ug2;
   snap95.g=ug1;snap95.ih=ih;snap95.ia=ia;snap95.i2=ig2;
   snap95.s=reason==OUTPUT_ERR?(phase!=RUNNING?(uh>5?1:ua>10?2:3):4):0;
@@ -66,6 +76,7 @@ static void step(void){
 ISR(TIMER2_COMP_vect){
  static uint8_t div;
  if(++div>=100){div=0;send_due=1;}
+ if(age97<255)age97++;
  if(sample_age<255)sample_age++;
  if(meas_age<255)meas_age++;
  if(quiet<60000)quiet++;
@@ -81,16 +92,14 @@ ISR(TIMER2_COMP_vect){
   if(uaset&&!dHeat()){cut(BIAS_ERR);return;}
  }
  if(typ<100 && uaset){
-  uint32_t an=(uint32_t)ia*(range?10U:1U);
-  uint32_t pa=an*ua,pg=(uint32_t)ig2*ug2;
   if(ua>guard.ma||ug2>guard.mg){limit95(ua>guard.ma?7:8);return;}
-  if(an>guard.ca||(guard.cg&&ig2>guard.cg)||
-     (guard.ik&&an+ig2>guard.ik)||pa>1000UL*guard.cp||
-     (guard.cpg&&pg>1000UL*guard.cpg)||
-     (guard.both&&pa+pg>1000UL*guard.both)){
-    if(++high_power_ms>=50){limit95(10);return;}
-  }else high_power_ms=0;
- }else high_power_ms=0;
+  if(age97>=100){cut(TEMP_OR_ADC);return;}
+  if(confirm97(&filter97,done97,event97.kind)){
+    limit95(event97.kind);
+    detail97.k=0x9701;detail97.h=event97.value;detail97.ih=event97.limit;
+    return;
+  }
+ }else confirm97(&filter97,done97,0);
  if(typ<100 && uaset){if(ug1+10<lamptem.ug1def){cut(BIAS_ERR);return;}if(!heater_ok()){limit95(!ih?11:12);return;}}
  if(++dziel==MRUG){dziel=0;step();}
 }
@@ -100,13 +109,23 @@ ISR(USART_RXC_vect){
 }
 static uint16_t corr(uint32_t x,uint32_t y){return x>y?x-y:0;}
 static void measure(void){
- uint32_t t,h,b,a,i,g,f;uint8_t rg;
- ATOMIC_BLOCK(ATOMIC_RESTORESTATE){t=mug1adc;h=muhadc;b=mihadc;a=muaadc;i=miaadc;g=mug2adc;f=mig2adc;rg=range;}
+ uint32_t t,h,b,a,i,g,f;
+ if(rawSeq97!=done97){
+  Block97 z;uint8_t gen,id;
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE){z=block97;gen=rawSeq97;id=typ;}
+  uint16_t av97=z.a*1018UL/107436UL,gv97=z.g*1018UL/107436UL;
+  uint16_t ai97=ia97(z.i*2,z.a*2UL),gi97=diff97(z.i2*1018UL>>13,z.g*10180UL/4369064UL);
+  Event97 e=check97(av97,ai97,gv97,gi97,&guard);
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+   if(id==typ&&gen==rawSeq97){event97=e;age97=0;done97=gen;}
+  }
+ }
+ ATOMIC_BLOCK(ATOMIC_RESTORESTATE){t=mug1adc;h=muhadc;b=mihadc;a=muaadc;i=iaFull97;g=mug2adc;f=mig2adc;}
  uint16_t gv= t*725<40960000UL?(((40960000UL-t*725)>>16)*509)/1000:0;
  uint16_t hv=corr(h*509>>14,b*509>>16)/10,hi=b*509>>15,av=a*509/107436UL;
- uint16_t ai=corr(i*509>>14,a*509*(rg?1:10)/4369064UL),g2v=g*509/107436UL,gi=corr(f*509>>13,g*5090/4369064UL);
+ uint16_t ai=ia97(i,a),g2v=g*509/107436UL,gi=corr(f*509>>13,g*5090/4369064UL);
  ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
-  if(rg==range){ug1=gv;uh=hv;ih=hi;ua=av;ia=ai;ug2=g2v;ig2=gi;meas_age=0;}
+  {ug1=gv;uh=hv;ih=hi;ua=av;ia=ai;ug2=g2v;ig2=gi;meas_age=0;}
  }
 }
 static void request(Request q){
@@ -143,10 +162,11 @@ static void transmit(void){
   x.state=phase;x.fault=err|trip;x.id=typ-half;x.part=half;x.mask=mask;
   x.temp=((uint32_t)mrezadc*509)>>16;x.ready=ready()&&phase!=TRIPPED&&phase!=RUNNING;
   x.job=job;x.left=start+(phase==RUNNING&&pair&&!half?(typ>=100?DSEC:HOT):0);x.total=total;
-  x.live=(Values){uh,ih,ug1,ua,ia*(range?10U:1U),ug2,ig2,0,0,0};
+  x.live=(Values){uh,ih,ug1,ua,ia,ug2,ig2,0,0,0};
   x.live.k=0x9600U; /* telemetry version, not a result */
   if(phase==RUNNING){uint16_t dwell=typ>=100?DSEC:HOT; x.live.r=start>dwell?start-dwell:0;}
   if(!mask&&(phase==TRIPPED||phase==IDLE)){
+   if(phase==TRIPPED)x.first=detail97;
    x.second=snap95;x.second.r=ackSeq95;x.second.k=0x9500U|ack95;
   }
   if(mask&1)x.first=outcome[0];

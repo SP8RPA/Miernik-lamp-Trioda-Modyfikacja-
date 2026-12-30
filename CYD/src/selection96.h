@@ -1,6 +1,6 @@
 // History index zero is the most recent completed measurement.
 uint32_t numbers[20]={};
-struct Alarm96 {uint16_t fault,reason,h,a,g2,ih,ia,temp;};
+struct Alarm96 {uint16_t fault,reason,h,a,g2,ih,ia,temp,actual,limit;};
 Alarm96 alarms[6]={};
 int alarmCount=0,alarmAt=0;
 uint16_t alarmKey=0;
@@ -14,15 +14,18 @@ void observeAlarm(){
  if(!key||key==alarmKey)return;
  alarmKey=key;
  for(int k=5;k>0;k--)alarms[k]=alarms[k-1];
- alarms[0]={link.fault,(uint16_t)reason,v.h,v.a,v.g2,v.ih,v.ia,link.temp};
+ alarms[0]={link.fault,(uint16_t)reason,v.h,v.a,v.g2,v.ih,v.ia,link.temp,0,0};
+ if(diag95()&&link.first.k==0x9701){
+  alarms[0].actual=link.first.h;alarms[0].limit=link.first.ih;
+ }
  if(alarmCount<6)++alarmCount;
  alarmChanged=true;
 }
 const char* reason96(int f,int s){
  if(f&32)return "Utrata łączności podczas pomiaru";
  if(f&128){
-  const char* names[]={"Przekroczony limit","Żarzenie w spoczynku","Anoda w spoczynku","G2 w spoczynku","Limit podczas pomiaru","Błąd końca pomiaru","Limit żarzenia","Limit napięcia anody","Limit napięcia G2","Limit prostownika","Limit prądu lub mocy","Brak prądu żarzenia","Żarzenie poza zakresem"};
-  return names[s>=0&&s<=12?s:0];
+  const char* names[]={"Przekroczony limit","Żarzenie w spoczynku","Anoda w spoczynku","G2 w spoczynku","Limit podczas pomiaru","Błąd końca pomiaru","Limit żarzenia","Limit napięcia anody","Limit napięcia G2","Limit prostownika","Limit prądu lub mocy","Brak prądu żarzenia","Żarzenie poza zakresem","Prąd anody Ia","Prąd siatki Ig2","Prąd Ia + Ig2","Moc anody Pa","Moc siatki Pg2","Moc Pa + Pg2"};
+  return names[s>=0&&s<=18?s:0];
  }
  if(f&64)return "Błąd polaryzacji lub żarzenia";
  if(f&16)return "Czujnik LM35 lub pomiar ADC";
@@ -32,6 +35,12 @@ const char* reason96(int f,int s){
  if(f&1)return "Przeciążenie żarzenia";
  return "";
 }
+void threshold97(int y,int reason,int actual,int limit){
+ const char*unit=reason>=16?" W":reason>=13?" mA":" ADC";
+ int d=reason>=13?2:0;
+ txt(18,y,"Odczyt",0,dim);txt(91,y,fmt(actual,d,unit),0,white);
+ txt(249,y,"Próg",0,dim);txt(311,y,fmt(limit,d,unit),0,gold);
+}
 void alarmPage(){
  head("Dziennik alarmów");
  if(!alarmCount)txt(240,150,"Brak zapisanych alarmów",1,dim,2);
@@ -40,7 +49,7 @@ void alarmPage(){
  txt(240,68,reason96(v.fault,v.reason),1,gold,2);
  metric(12,89,"Żarzenie",fmt(v.h,1," V"));metric(166,89,"Anoda",fmt(v.a,0," V"));metric(320,89,"G2",fmt(v.g2,0," V"));
  metric(12,158,"Prąd żarzenia",fmt(v.ih*10,0," mA"));metric(166,158,"Ia",fmt(v.ia,2," mA"));metric(320,158,"LM35",fmt(v.temp,0," °C"));
- txt(240,237,alarmAt?fmt(alarmAt,0," alarmów wstecz"):"Ostatni alarm",0,dim,2);
+ if(v.limit)threshold97(237,v.reason,v.actual,v.limit);else txt(240,237,alarmAt?fmt(alarmAt,0," alarmów wstecz"):"Ostatni alarm",0,dim,2);
  }
  foot("Wstecz",Back97,alarmAt+1<alarmCount?"Starszy":"Najnowszy",66);
 }

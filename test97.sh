@@ -9,3 +9,4 @@ g++ -std=c++14 -DMINI tests/nav97.cpp -o build/nav28
 build/nav28
 (cd CYD && g++ -std=c++14 check_web.cpp -o build/test && build/test)
 node tests/web96.js
+gcc -std=gnu11 tests/protect97.c -o build/protect && build/protect

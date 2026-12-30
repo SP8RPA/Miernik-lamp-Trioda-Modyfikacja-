@@ -294,8 +294,11 @@ void paint(){
  metric(12,87,"Żarzenie",fmt(link.live.h,1," V"));metric(166,87,"LM35",fmt(link.temp,0," °C"));metric(320,87,"G1 (-V)",fmt(link.live.g,1," V"));
  metric(12,155,"Anoda",fmt(link.live.a,0," V"));metric(166,155,"Siatka G2",fmt(link.live.g2,0," V"));metric(320,155,"Interfejs","UART");
  }else txt(240,140,"Sprawdź zasilanie i przewody TX / RX",1,dim,2);
+ if(snap&&link.first.k==0x9701)threshold97(237,link.second.s,link.first.h,link.first.ih);
+ else{
  txt(12,237,sdok?"SD: zapis CSV":"SD: brak zapisu",0,dim);
  txt(467,237,online?fmt(link.echo,0,"  RX"):"Dane nieaktualne",0,dim,1);
+ }
  bool ack=online&&link.state==TRIPPED;
  bool waiting=ackView==8||ackView==9;
  foot("Wstecz",Back97,waiting?"Kasowanie...":ack?"Skasuj alarm":"Wybór lampy",waiting?0:ack?41:List,waiting?cyan:ack?(ackView?red:gold):button);}
