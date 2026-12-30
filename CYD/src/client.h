@@ -54,7 +54,7 @@ void packet(const Status &in){
   sendCmd(HELLO);return;
  }
  if(!online||in.fault||in.state==TRIPPED||!validBoard(in.driver)){page=Cancel;pending=false;sendCmd(HALT);dirty=true;return;}
- if(pending&&!startSent){if(now-issued>350||!allowed()||in.job==myJob){page=Cancel;pending=false;sendCmd(HALT);dirty=true;return;}sendCmd(7);startSent=true;return;}
+ if(pending&&!startSent){if(now-issued>350||!allowed()||in.job==myJob){page=Cancel;pending=false;sendCmd(HALT);dirty=true;return;}sendCmd(8);startSent=true;return;}
  if(in.job!=myJob||in.id!=sel+2){
   if(!pending||now-issued>550||in.state==RUNNING){page=Cancel;sendCmd(HALT);pending=false;dirty=true;}
   return;

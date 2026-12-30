@@ -113,11 +113,29 @@ static const Lamp db[]={
 {"6N9S","I12",63,0,20,250,23,0,0,16,440,700},
 {"6N9S","I22",63,0,20,250,23,0,0,16,440,700},
 {"6P6S","A02",63,0,85,180,290,180,300,37,580,0},
+{"6P14P","B02",63,0,53,200,343,200,430,101,0,0},
+{"6P3S","A03",63,0,112,200,515,200,640,54,0,0},
+{"6P15P","J02",63,0,26,250,300,150,450,147,0,0},
+{"6P18P","B02",63,0,67,170,530,170,800,110,0,0},
+{"6P43P-E","B02",63,0,166,185,450,185,360,75,0,0},
+{"6ZH32P","E01",63,0,20,250,30,140,100,18,0,0},
+{"6N23P","G11",63,0,11,80,107,0,0,112,0,0},
+{"6N23P","G21",63,0,11,80,107,0,0,112,0,0},
+{"6N13S","I15",63,0,200,60,414,0,0,45,0,0},
+{"6N13S","I25",63,0,200,60,414,0,0,45,0,0},
+{"6P14P-EV","B02",63,0,53,200,322,200,430,0,0,0},
+{"6P3S-E","A03",63,0,112,200,522,200,430,54,0,0},
+{"6N23P-EV","G11",63,0,13,90,150,0,0,125,0,0},
+{"6N23P-EV","G21",63,0,13,90,150,0,0,125,0,0},
+{"6N2P-EV","G11",63,0,15,250,23,0,0,21,0,0},
+{"6N2P-EV","G21",63,0,15,250,23,0,0,21,0,0},
+{"6N1P-EV","G11",63,0,36,200,54,0,0,40,0,0},
+{"6N1P-EV","G21",63,0,36,200,54,0,0,40,0,0},
 };
-static_assert(sizeof(db)/sizeof(db[0])==113,"catalog");
+static_assert(sizeof(db)/sizeof(db[0])==131,"catalog");
 
 constexpr int lampCount=sizeof(db)/sizeof(db[0]);
 inline bool rectifier97(int i){return i>=98 && i<108;}
-inline bool adapter97(int i){return i>=79 && i<108;}
-inline bool model97(int i){switch(i){case 2:case 3:case 8:case 9:case 20:case 21:case 22:case 27:case 28:case 30:case 31:case 32:case 33:case 37:case 39:case 41:case 44:case 45:case 46:case 47:case 56:case 57:case 58:case 59:case 62:case 72:case 73:case 74:case 75:case 78:case 80:case 81:case 82:case 84:case 86:case 92:case 95: return true;default:return false;}}
+inline bool adapter97(int i){return (i>=79 && i<108)||i==115;}
+inline bool model97(int i){if(i>=113)return i!=127&&i!=128;switch(i){case 2:case 3:case 8:case 9:case 20:case 21:case 22:case 27:case 28:case 30:case 31:case 32:case 33:case 37:case 39:case 41:case 44:case 45:case 46:case 47:case 56:case 57:case 58:case 59:case 62:case 72:case 73:case 74:case 75:case 78:case 80:case 81:case 82:case 84:case 86:case 92:case 95: return true;default:return false;}}
 inline bool revised97(int i){switch(i){case 0:case 1:case 2:case 3:case 8:case 9:case 20:case 21:case 22:case 26:case 27:case 28:case 29:case 30:case 31:case 32:case 33:case 34:case 35:case 37:case 39:case 41:case 44:case 45:case 46:case 47:case 56:case 57:case 58:case 59:case 62:case 72:case 73:case 74:case 75:case 78:case 80:case 81:case 82:case 84:case 86:case 92:case 95: return true;default:return false;}}

@@ -175,7 +175,7 @@ static void paint(){
  if(mode==NETWORKS){nearNet.drawList();return;}
  if(mode==KEYS){nearNet.drawKey();return;}
  if(mode==SCANNING){txt(240,150,"Szukam sieci 2,4 GHz...",2,cyan,2);return;}
- txt(14,24,"Wi-Fi  /  RC9.7b",2);txt(465,24,"SERWIS",1,gold,1);
+ txt(14,24,"Wi-Fi  /  RC9.7c",2);txt(465,24,"SERWIS",1,gold,1);
  rect(12,46,456,1,button);
  if(mode==MENU){
   txt(240,70,"Wyłącz WN. Pomiar jest zablokowany.",1,gold,2);

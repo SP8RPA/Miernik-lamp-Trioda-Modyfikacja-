@@ -7,13 +7,13 @@ void categories(){
   txt(x+11,y+20,types[k],1,k==category?bg:white);
   txt(x+212,y+20,fmt(n),1,k==category?bg:cyan,1);hit(x,y,224,40,50+k);
  }
- btn(12,271,456,43,"Wstecz",Back97);
+ btn(12,271,144,43,"Wstecz",Back97);btn(164,271,304,43,types[10],86,cyan);
 }
 const char* val(int x,int dec,const char*unit){return x?fmt(x,dec,unit):"--";}
 void card(){
  bool ez=rectifier97(sel);int i=sel+(doubleTube(sel)?cardPart:0);
  auto &d=db[i];auto &m=meta[i];head(d.name);
- txt(145,22,m.alias[0]?m.alias:shortType[m.group],1,cyan);
+ txt(i>=113?194:145,22,i>=113?d.code[0]=='J'?"J":"":m.alias[0]?m.alias:shortType[m.group],1,cyan);
  if(doubleTube(sel))btn(327,50,141,42,cardPart?"Anoda 2 / 2":"Anoda 1 / 2",46,button);
  txt(15,70,page==Card?"Punkt pomiarowy":page==Bounds?"Granice z karty":"Progi programu",1,gold);
  auto row=[](int j,const char*a,const char*b,const char*c,const char*d){
@@ -25,7 +25,7 @@ void card(){
   row(1,ez?"Zasilacz":"Ua",fmt(d.a,0," V"),ez?"Szeregowo":model97(i)?"Ia szac.":"Ia ref.",ez?"10 kOhm":fmt(d.ia,1," mA"));
   row(2,"G1 (-V)",val(d.g,1," V"),"G2",val(d.g2,0," V"));
   row(3,model97(i)?"Ig2 szac.":"Ig2 ref.",val(d.i2,2," mA"),model97(i)?"S szac.":"S ref.",d.s>=999?"--":val(d.s,1," mA/V"));
-  txt(240,245,model97(i)?"Model / Ia, Ig2 i S szacowane / bez oceny":i==35?"G1 z Rk 230 Ohm / bez oceny S":i>=108?"Sprawdź oznaczenie i podstawkę":revised97(i)?"RC9.7b / obniżony punkt pomiarowy":ez?"Test DC / po jednym rezystorze na anodę":i>=79?"Punkt z RC6 / wartości orientacyjne":"Punkt z RC7 / sprawdź odmianę",0,dim,2);
+  txt(240,245,i==118?"Ig2 do 1 mA / bez oceny":model97(i)?"Model / Ia, Ig2 i S szacowane / bez oceny":i==35?"G1 z Rk 230 Ohm / bez oceny S":i>=108?"Sprawdź oznaczenie i podstawkę":revised97(i)?"RC9.7c / obniżony punkt pomiarowy":ez?"Test DC / po jednym rezystorze na anodę":i>=79?"Punkt z RC6 / wartości orientacyjne":"Punkt z RC7 / sprawdź odmianę",0,dim,2);
  }else if(page==Bounds){
   if(ez){
    txt(240,123,"Test przewodzenia DC",2,white,2);

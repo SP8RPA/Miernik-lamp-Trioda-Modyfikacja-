@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cstdio>
+#include <initializer_list>
 #ifdef MINI
 #include "../CYD28/src/scale28.h"
 #include "../CYD28/src/ui.h"
@@ -35,37 +36,25 @@ void press(int key,int expected){
 }
 int main(){
  using namespace UI;
- online=true;link.driver=26;link.ready=true;link.live.s=0x970B;link.state=IDLE;
- press(20,List);press(70,PatchMenu);show("atlas");
- for(const auto &m:atlas){
-  for(int i=79;i<98;i++)if(equal(m.profile,db[i].name)){
-   int codes[]={2,7,3,1,6,4,5};
-   for(int j=0;j<7;j++){
-    char out[20]={};int l=0;
-    for(int q=0;wiring[i-79].pins[q];q++)if(wiring[i-79].pins[q]=='0'+codes[j]){
-     if(l)out[l++]=',';
-     out[l++]='1'+q;
-    }
-    assert(equal(l?out:"-",m.contact[j]));
+ online=true;link.driver=26;link.ready=true;link.live.s=0x970C;link.state=IDLE;
+ press(20,List);
+ press(Types,Types);press(86,List);assert(category==10&&filtered()==26);show("soviet");
+ for(int i=113;i<lampCount;i++){
+   if(db[i].code[1]=='2')continue;
+   go(100+i);assert(sel==i&&page==Ready);show();
+   if(i==115){
+    assert(equal(wiring[24].pins,"6164562-3"));
+    press(Bananas,Bananas);show("6p15p");
+    press(Socket,Socket);show("socket15");press(Point,Point);
+    press(Back97,Socket);press(Back97,Bananas);press(Back97,Ready);
    }
-  }
+   press(Back97,List);go(500+i);assert(fav[i]);go(500+i);
  }
- int checked=0;
- for(int pg=0;pg<3;pg++){
-  for(int j=0;j<6&&pg*6+j<patchCount;j++){
-   press(80+j,PatchView);checked++;
-   if(!patchId)show("tri");if(patchId==16)show("mag");
-   if(other97()>=0){int initial=patchId;press(73,PatchView);++checked;
-    if(patchId==1)show("pent97");
-    if(patchId==5){show("dec");assert(equal(atlas[5].contact[1],"10"));}
-    press(73,PatchView);assert(patchId==initial);
-   }
-   press(Back97,PatchMenu);assert(sel==4&&!starts);
-  }
-  if(pg<2)press(75,PatchMenu);
+ pick(0);
+ for(auto q:{"6P14PEV","6P3CE","6H23PEV","6N1PEV","6J32P","6P15P","6H13C"}){
+   pick(10);for(auto p=q;*p;p++)go(300+*p);assert(filtered()==1);
  }
- assert(checked==22);press(74,PatchMenu);press(74,PatchMenu);press(Back97,List);
- for(int i=36;i<=41;i++){go(100+i);press(72,PatchView);assert(equal(atlas[patchId].profile,db[i].name));press(Back97,Ready);press(Back97,List);}
+ pick(0);
  sel=4;show("katalog");press(Back97,Home);
  press(20,List);press(33,List);press(Types,Types);press(Back97,List);assert(base==6);
  press(Search,Search);press(300+'A',Search);assert(len==1);press(Back97,List);assert(!len&&base==6);

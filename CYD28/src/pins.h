@@ -24,4 +24,5 @@ static const Wiring wiring[]={
 {"47---265","Prostownik"},
 {"42---765","Prostownik"},
 {"7-45-26","Prostownik"},
+{"6164562-3","Pentoda"},
 };

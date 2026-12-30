@@ -8,7 +8,7 @@ int main(){
  using namespace UI;
  for(auto q:{"6N8S","6H8C","6N9S","6H9S","6P6S","6P6C","ZSRR"}){
   pick(0);for(auto p=q;*p;++p)go(300+*p);
-  if(*q=='Z'){assert(filtered()==13);continue;}
+  if(*q=='Z'){assert(filtered()==26);continue;}
   assert(filtered()==1&&ids[0]>=108&&!adapter97(ids[0])&&!rectifier97(ids[0]));
   assert(doubleTube(ids[0])==(ids[0]!=112));
  }
@@ -23,5 +23,5 @@ int main(){
  a.type=0;a.crc=checksum(&a,46);prefs.putBytes("r93_01",&a,sizeof a);
  savePair();Results::save();sel=112;savePair();Results::save();
  used=0;Results::load();assert(used==3&&hist[0]==112&&hist[1]==0&&hist[2]==0&&!prior97[1]&&prior97[2]);
- dump("build/check97b.json");puts("PASS 97b history, Latin aliases, +20% nominal current, ZSRR");
+ dump("build/check97b.json");puts("PASS 97c history, Latin aliases, +20% nominal current, ZSRR");
 }

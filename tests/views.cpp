@@ -13,9 +13,9 @@ void shot(const char *tag=nullptr){
 }
 int main(){
  using namespace UI;
- go(20);assert(filtered()==77);shot("list");
+ go(20);assert(filtered()==90);shot("list");
  assert(tap(163,65)&&page==Types);shot("types");
- for(int cat=0;cat<=9;cat++){
+ for(int cat=0;cat<=10;cat++){
   for(int sort=0;sort<3;sort++){
    pick(cat);sortMode=sort;int n=filtered();assert(n>0);
    if(cat==8)assert(n==19);
@@ -36,6 +36,6 @@ int main(){
   }
  }
  pick(0);sortMode=0;for(char c:"12AX7")if(c)go(300+c);assert(filtered()==1&&ids[0]==4);shot("search");
- pick(0);go(220+106);go(30);assert(filtered()==1&&ids[0]==106);
- puts("PASS 77 profiles / 113 sections / 3 sort modes / 10 categories / 24 diagrams / offline / favorites / 12AX7");
+ pick(0);go(500+106);go(30);assert(filtered()==1&&ids[0]==106);
+ puts("PASS 90 profiles / 131 sections / 3 sort modes / 11 categories / 25 diagrams / offline / favorites / 12AX7");
 }

@@ -52,14 +52,14 @@ void icon(int x,int y,int i,Color c){
  if(i==4)for(int j=0;j<2;j++){rect(x+j*16,y+2,12,24,c,5);rect(x+2+j*16,y+4,8,20,panel,4);rect(x+5+j*16,y+10,2,9,c);}
  if(i==5)for(int j=0;j<3;j++){rect(x,y+4+j*9,28,2,c);rect(x+(j==1?17:5),y+1+j*9,6,8,c);}
 }
-enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,AlarmPage,Wireless=48,PatchMenu=70,PatchView=71};
+enum Page{Home=1,List,Ready,Run,Result,History,Pairs,Settings,More,Search,Cancel,Info,Confirm,Socket,Point,Bananas,Types,Card,Bounds,Stops,AlarmPage,Wireless=48};
 enum Navigation { Back97=67, Repeat97=68 };
 struct Return97 { int page,base; };
 Return97 trail97[16];
 unsigned depth97=0;
-char savedQuery97[8]={};int savedLen97=0;
+char savedQuery97[10]={};int savedLen97=0;
 int page=Home,sel=4,base=0,hist[20],used=0,progress=0,active=0,which=0;
-bool fav[lampCount],only=false,detail=false;char query[8]={};int len=0;
+bool fav[lampCount],only=false,detail=false;char query[10]={};int len=0;
 bool equal(const char*a,const char*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
 bool doubleTube(int i){return i+1<lampCount&&db[i].code[1]=='1'&&db[i+1].code[1]=='2'&&equal(db[i].name,db[i+1].name);}
 #include "browse.h"
@@ -103,11 +103,11 @@ int gm(int i){return slope(i,sampleId);}
 #include "selection96.h"
 const char *faultText(){
  if(!online)return "Brak łączności z ATmegą";
- if(link.live.s!=0x970B&&!link.fault)return "Wgraj RC9.7b na ATmega32";
+ if(link.live.s!=0x970C&&!link.fault)return "Wgraj RC9.7c na ATmega32";
  if(link.fault)return reason96(link.fault,diag95()?link.second.s:0);
  return link.ready?"Sprawdź podstawkę i lampę":"Sprawdź napięcia i LM35";
 }
-bool allowed(){return (link.live.s==0x970B)&&online&&validBoard(link.driver)&&link.ready&&!link.fault&&
+bool allowed(){return (link.live.s==0x970C)&&online&&validBoard(link.driver)&&link.ready&&!link.fault&&
  (link.state==IDLE||link.state==COMPLETE);}
 int pct(int x,int y){return y?(100*x+y/2)/y:-1;}
 const char*ratio(int n){return n<0?"--":fmt(n,0,"%");}
@@ -118,7 +118,7 @@ const char* adapter(int i){
  return i>=80&&i<=85&&i!=83?"J / EF":db[i].name;
 }
 const char* socketType(int n){return n==8?"B8A Rimlock":n==7?"B7G Heptal":"B9A Noval";}
-const char* note(int i){if(i>=98)return "EZ: 2 x 10 kOhm / 100 V DC";
+const char* note(int i){if(i==115)return "J: G3 i ekran do K (1, 3, 6)";if(rectifier97(i))return "EZ: 2 x 10 kOhm / 100 V DC";
  if(i==92)return "Heptoda DC - bez testu przemiany";
  if(i==93)return "Trioda - bez testu oscylatora";
  if(i==90||i==91)return "ECL80 - osobny adapter sekcji";
@@ -142,7 +142,7 @@ void resultFooter97(bool diode){
 }
 #include "diode_ui.h"
 void socketPage(){
- const Wiring &v=wiring[sel<98?sel-79:19+(sel-98)/2];const char *pins=v.pins;int n=0;while(pins[n])n++;
+ const Wiring &v=wiring[sel==115?24:sel<98?sel-79:19+(sel-98)/2];const char *pins=v.pins;int n=0;while(pins[n])n++;
  head(db[sel].name);txt(155,22,socketType(n),1,dim);
  if(page==Bananas){
   const int seq[]={2,7,3,1,6,4,5};
@@ -159,7 +159,7 @@ void socketPage(){
    for(int i=0;i<n;i++)if(k&&pins[i]==k+'0'){if(l)dest[l++]=',';dest[l++]='1'+i;}
    dest[l]=0;txt(cx,173,l?dest:"-",l>4?0:1,l?white:dim,2);
   }
-  txt(240,210,rectifier97(sel)?"A1 i A2 przez osobne 10 kOhm":"G1 przez 10 kOhm przy nóżce.  -  wolne",0,dim,2);
+  txt(240,210,sel==115?"K: 1,3,6   /   G1: 10 kOhm przy nóżce 2":rectifier97(sel)?"A1 i A2 przez osobne 10 kOhm":"G1 przez 10 kOhm przy nóżce.  -  wolne",0,dim,2);
   txt(240,235,"Przepinaj tylko bez napięcia",1,gold,2);
   btn(12,259,118,51,"Wstecz",Back97);btn(137,259,174,51,"Podstawka",Socket,cyan);btn(318,259,150,51,"Nastawy",Point);
   return;
@@ -186,21 +186,21 @@ void socketPage(){
  list[a]=0;txt(239,y,fmt(j5[j]),0,dim);txt(264,y,labels[k],1,signalColor(k));txt(319,y,a?list:"-",1);
  if(k==1)txt(464,y,"10 kOhm",0,green,1);}
  txt(238,220,"J5    Sygnał     Nóżki lampy",0,dim);
- txt(238,241,"A2 wolne.  -  bez połączenia",0,gold);
+ txt(238,241,sel==115?"K + G3: 1,3,6   /   8 wolna":"A2 wolne.  -  bez połączenia",0,gold);
  btn(12,259,118,51,"Wstecz",Back97);btn(137,259,174,51,"Gniazda",Bananas);btn(318,259,150,51,"Nastawy",Point);
 }
 #include "card.h"
 #include "socketmap.h"
-#include "patch97.h"
+
 void paint(){
  rect(0,0,480,320,bg);const Lamp &d=db[sel];bool two=doubleTube(sel);
- if(page==PatchMenu||page==PatchView){patchPaint();return;}
+
  if(page==AlarmPage){alarmPage();return;}if(page==Pairs){matchPage();return;}
  if(page==Types){categories();return;}if(page==Card||page==Bounds||page==Stops){card();return;}
  if(rectifier97(sel)&&used&&(page==Result)){diodeResult();return;}
  if((page==Socket||page==Point||page==Bananas)&&adapter97(sel)){socketPage();return;}
  if(page==Home){
- txt(12,22,"AVT5229 RC9.7b",2);
+ txt(12,22,"AVT5229 RC9.7c",2);
  bool ip=wifiInfo[0]>='0'&&wifiInfo[0]<='9';
  if(ip)txt(455-width(wifiInfo,1),22,"IP",0,dim,1);
  txt(465,22,wifiInfo,1,ip?green:dim,1);
@@ -211,12 +211,12 @@ void paint(){
  Color c=i==1?green:panel;rect(x,y,224,69,c,7);icon(x+12,y+19,i,i==1?bg:i==0?gold:cyan);
  txt(x+50,y+25,names[i],1,i==1?bg:white);txt(x+50,y+48,sub[i],0,i==1?bg:dim);hit(x,y,224,69,20+i);}
  }else if(page==List){
- head("Wybierz lampę");btn(292,1,176,42,"Krosowanie",70,cyan);int n=filtered();
+ head("Wybierz lampę");int n=filtered();
  btn(12,51,110,45,len?query:"Szukaj",Search,len?gold:button,len?0:1);
- btn(128,51,154,45,category==2?"2 triody":category?types[category]:"Rodzaj",Types,category?cyan:button);
+ btn(128,51,154,45,category==10?"Radzieckie":category==2?"2 triody":category?types[category]:"Rodzaj",Types,category?cyan:button);
  btn(288,51,73,45,sortNames[sortMode],44,sortMode?gold:button);
  btn(367,51,101,45,"Ulubione",30,only?gold:button);
- for(int j=0;j<6&&base+j<n;j++){int i=ids[base+j];int x=12+j%2*232,y=102+j/2*50;rect(x,y,224,45,panel,6);txt(x+7,y+22,db[i].name,1);txt(x+165,y+23,len&&prefix(meta[i].alias)&&!prefix(db[i].name)?meta[i].alias:shortType[meta[i].group],0,dim,1);hit(x,y,164,45,100+i);btn(x+171,y,53,45,fav[i]?"Tak":"+",220+i,fav[i]?gold:button,2);}
+ for(int j=0;j<6&&base+j<n;j++){int i=ids[base+j];int x=12+j%2*232,y=102+j/2*50;rect(x,y,224,45,panel,6);txt(x+7,y+22,db[i].name,i>=113?0:1);txt(x+165,y+23,i>=113?shortType[meta[i].group]:len&&prefix(meta[i].alias)&&!prefix(db[i].name)?meta[i].alias:shortType[meta[i].group],0,dim,1);hit(x,y,164,45,100+i);btn(x+171,y,53,45,fav[i]?"Tak":"+",500+i,fav[i]?gold:button,2);}
  if(!n){txt(240,151,only?"Dodaj lampy przyciskiem +":"Brak pasujących lamp",1,dim,2);btn(94,185,292,46,"Wyczyść filtry",31);}
  btn(12,257,116,53,"Wstecz",Back97);btn(136,257,96,53,"Poprz.",base?32:0,base?button:panel);txt(286,284,fmt(n?base/6+1:0),1,white,1);txt(291,284,"/",1,dim);txt(302,284,fmt((n+5)/6));btn(350,257,118,53,"Dalej",base+6<n?33:0,base+6<n?button:panel);
  }else if(page==Search){
@@ -225,24 +225,21 @@ void paint(){
  for(int i=0;i<36;i++){char a[]={keys[i],0};btn(11+i%10*46,94+i/10*54,42,50,a,300+keys[i]);}
  btn(287,256,181,50,"Pokaż listę",List,green);
  }else if(page==Ready){
- head("Przed pomiarem");txt(16,74,d.name,3);txt(140,74,shortType[meta[sel].group],0,dim);btn(263,49,205,47,"Karta lampy",45,button);
+ head("Przed pomiarem");txt(16,74,d.name,sel>=113?2:3);txt(sel>=113?186:140,74,shortType[meta[sel].group],0,dim);btn(263,49,205,47,"Karta lampy",45,button);
  rect(12,102,456,85,panel,7);rect(23,111,66,66,button,7);char code[]={d.code[0],0};txt(56,143,code,3,gold,2);
  if(adapter97(sel)){
- const char* pins=wiring[sel<98?sel-79:19+(sel-98)/2].pins;int n=0;while(pins[n])n++;
+ const char* pins=wiring[sel==115?24:sel<98?sel-79:19+(sel-98)/2].pins;int n=0;while(pins[n])n++;
  txt(101,125,socketType(n),1);txt(101,156,"Adapter J",0,dim);
  btn(266,113,190,62,"Schemat",Bananas,cyan,2);
- }else if(mapFor97(sel)>=0){
-  txt(101,125,atlas[mapFor97(sel)].baseName,1);txt(101,156,"Adapter J",0,dim);
-  btn(266,113,190,62,"Schemat",72,cyan,2);
  }else if(d.code[0]>='A' &&d.code[0]<='I'){
   txt(101,128,"Podstawka",1);txt(101,157,"Widok z góry",0,dim);socketMap(d.code[0]);
  }else{txt(103,125,"Adapter J",1);txt(103,156,"Wymaga osobnego adaptera",0,dim);}
  txt(240,211,faultText(),1,allowed()?green:gold,2);
- txt(240,236,adapter97(sel)?note(sel):"Nie dotykaj układu pod napięciem.",0,dim,2);
+ txt(240,236,sel==121?"Uwaga: żarzenie 2,5 A / punkt 60 V":adapter97(sel)?note(sel):"Nie dotykaj układu pod napięciem.",0,dim,2);
  foot("Wstecz",Back97,allowed()?"Dalej":"Diagnostyka",allowed()?Confirm:More,allowed()?green:button);
  }else if(page==Confirm){
  head("Potwierdź pomiar");txt(240,85,d.name,3,white,2);
- txt(240,133,adapter97(sel)?note(sel):model97(sel)?"Punkt obniżony / bez oceny":"START włącza napięcia pomiarowe.",1,gold,2);
+ txt(240,133,sel==121?"Żarzenie 2,5 A / bez oceny":adapter97(sel)?note(sel):model97(sel)?"Punkt obniżony / bez oceny":"START włącza napięcia pomiarowe.",1,gold,2);
  txt(240,174,allowed()?rectifier97(sel)?"Adapter z rezystorami?":"Sprawdź lampę":faultText(),1,white,2);
  if(allowed())btn(65,207,350,48,"START",40,green,2);
  btn(12,264,456,46,"Wstecz",Back97);
@@ -264,7 +261,7 @@ void paint(){
  if(!used){txt(240,110,"Nie masz jeszcze wyników",1,white,2);foot("Menu",Home,"Wybierz lampę",List);}
  else {
  int i=sel+which;bool old84=legacy84(sel,record[sampleId]);const auto &u=db[i];bool prior=prior97[sampleId]&&revised97(i);bool uncertain=prior||model97(i);int a=uncertain?-1:pct(ia(i),old84?4800:10*u.ia),s=uncertain||gm(i)>=999?-1:pct(gm(i),old84?113:u.s),m=a<s?a:s;
- txt(13,69,d.name,2);txt(468,69,prior?"Archiwum":model97(i)||!u.s?"Bez oceny":adapter97(sel)?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||adapter97(sel)?gold:green,1);
+ txt(13,69,d.name,sel>=113?1:2);txt(468,69,prior?"Archiwum":model97(i)||!u.s?"Bez oceny":adapter97(sel)?"Orientacyjnie":m<0?"Brak oceny":a>120||s>120?"Sprawdź":m>=100?"Bardzo dobra":m>=85?"Dobra":m>=70?"Użyteczna":m>=40?"Słaba":"Bardzo słaba",2,m>=0&&m<40?red:m<85||a>120||s>120||adapter97(sel)?gold:green,1);
  for(int j=0;j<2;j++){int y=103+j*33;txt(13,y,j?"S":"Ia",1,cyan);txt(51,y,j?gm(i)>=999?"--":fmt(gm(i),1," mA/V"):fmt(ia(i),2," mA"));int val=j?s:a;bar(175,y-6,218,val<0?0:val,j?cyan:green);txt(467,y,ratio(val),1,white,1);}
  bool same=two&&d.s==db[sel+1].s&&d.ia==db[sel+1].ia&&d.g==db[sel+1].g;
  if(two){btn(12,161,219,43,"Sekcja 1",35,which?button:cyan);btn(240,161,228,43,"Sekcja 2",36,which?cyan:button);
@@ -285,7 +282,7 @@ void paint(){
  btn(12,175,220,60,"Wi-Fi i OTA",48,button);btn(240,175,228,60,"Alarmy",65,button);
  foot("Menu",Home,"Diagnostyka",More);}
  else if(page==More){
- head("Diagnostyka RC9.7b");
+ head("Diagnostyka RC9.7c");
  bool snap=online&&diag95()&&link.state==TRIPPED;
  txt(240,snap?55:65,ackView?ackMsg():faultText(),snap?0:1,ackView==1?green:gold,2);
  if(snap){
@@ -312,24 +309,15 @@ void paint(){
  foot("Menu",Home,"Wstecz",Back97);}
 }
 void dispatch97(int key){
- if(key>=70&&key<=85){
-  if(page==List&&key==70){patchBase=0;direct97=false;page=PatchMenu;}
-  else if(page==Ready&&key==72&&mapFor97(sel)>=0){patchId=mapFor97(sel);direct97=true;page=PatchView;}
-  else if(page==PatchMenu){
-   if(key==74&&patchBase>=6)patchBase-=6;
-   if(key==75&&patchBase+6<patchCount)patchBase+=6;
-   if(key>=80&&patchBase+key-80<patchCount){patchId=patchRows[patchBase+key-80];page=PatchView;}
-  }else if(page==PatchView&&!direct97&&key==73&&other97()>=0)patchId=other97();
-  return;
- }
+ if(key==86&&page==Types){pick(10);return;}
  if(key==Repeat97){
   if(page==Result && used && sampleId>=0 && sampleId<used && hist[sampleId]==sel)
    page=Confirm; // always show a separate START, never energize on this tap
   return;
  }
- if(key>=400){sampleId=key-400;sel=hist[key-400];which=0;active=1;page=Result;}
- else if(key>=348){if(len<6){query[len++]=key-300;query[len]=0;}base=0;}
- else if(key>=220&&key<220+lampCount){fav[key-220]=!fav[key-220];if(base>=filtered())base=0;}
+ if(key>=500&&key<500+lampCount){fav[key-500]=!fav[key-500];if(base>=filtered())base=0;}
+ else if(key>=400&&key<420){sampleId=key-400;sel=hist[key-400];which=0;active=1;page=Result;}
+ else if(key>=348){if(len<8){query[len++]=key-300;query[len]=0;}base=0;}
  else if(key>=100&&key<100+lampCount){sel=key-100;page=Ready;}
  else if(key>=50&&key<=59)pick(key-50);
  else if(key>=20){
